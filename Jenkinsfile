@@ -9,15 +9,15 @@
 
 
 /** Each class has a set of modules with a set of steps. 
- *  For examples, ex101.1.1, ex101.1.2, ex101.1.3, ex101.2.1, ex101.2.2, etc.
- *  Each step is an image.
- *  The exceriseSets has the class name and an array of the number of steps for module.     
+ *  For examples, 101.1.1, 101.1.2, 101.1.3, 101.2.1, 101.2.2, etc.
+ *  Each step is an associated docker image.
+ *  exceriseSets has the class name and an array of the number of steps for module.     
 **/
 exceriseSets = [
-//    'ex101' : [3, 2],
-    'ex201' : [1, 1, 1, 1, 1],
-//    'ex301' : [2, 2, 5, 6], manually built with a single image
-    'ex401' : [6, 9, 7, 1]
+//    '101' : [3, 2],
+    '201' : [1, 1, 1, 1, 1],
+//    '301' : [2, 2, 5, 6], manually built with a single image
+    '401' : [1, 1, 1, 1]
 ]
 
 pipeline {
@@ -33,22 +33,21 @@ pipeline {
                 script {
                     maintainer = maintain()
                     imagename = imagename()
-/*                    if(env.BRANCH_NAME == "master") {
+                    if(env.BRANCH_NAME == "master") {
                        tag = "latest"
                     } else {
                        tag = env.BRANCH_NAME
                     }
-*/
+
                     if(!imagename){
                         echo "You must define an imagename in common.bash"
                         currentBuild.result = 'FAILURE'
                      }
-                    sh 'mkdir -p bin'
-                    sh 'mkdir -p tmp'
+                    sh 'mkdir -p tmp && mkdir -p bin'
                     dir('tmp'){
                       git([ url: "https://github.internet2.edu/docker/util.git", credentialsId: "jenkins-github-access-token" ])
-                      sh 'ls'
-                      sh 'mv bin/* ../bin/.'
+                      sh 'rm -rf ../bin/*'
+                      sh 'mv ./bin/* ../bin/.'
                     }
                 }  
              }
@@ -71,8 +70,8 @@ pipeline {
             steps {
                 script {
                     docker.withRegistry('https://registry.hub.docker.com/',   "dockerhub-${maintainer}") {
-                        def baseImg = docker.build("${maintainer}/${imagename}:base", "--no-cache --pull base")
-                        baseImg.push("base")
+                        def baseImg = docker.build("${maintainer}/${imagename}:base-${tag}", "--no-cache --pull base")
+                        baseImg.push("base-${tag}")
                     }
                 }
             }
@@ -84,29 +83,25 @@ pipeline {
                         def tagSet = generateTagSet()
                         def builds = build(tagSet)
 
-                        if(env.BRANCH_NAME == "master") {
+                        if(env.BRANCH_NAME == "201911") {
                             //builds.each{ k, v -> echo ("push ${k}") } //for local testing
                             builds.each{ k, v -> v.push(k) }
+							
+	                        def build = docker.build("${maintainer}/${imagename}:101.1.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex101/ex101.1.1")
+	                        build.push("101.1.1-${tag}")
+
+	                        build = docker.build("${maintainer}/${imagename}:211.1.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex211/ex211.1.1")
+	                        build.push("211.1.1-${tag}")
+
+	                        build = docker.build("${maintainer}/${imagename}:301.4.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex301/ex301.4.1")
+	                        build.push("301.4.1-${tag}")
+						
+	                        build = docker.build("${maintainer}/${imagename}:full_demo-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} full-demo")
+	                        build.push("full_demo-${tag}")
 
                         } else {
-                            echo 'skipping push, since the SCM branch is not master'
+                            echo 'not building images, since the SCM branch is not 201911'
                         }
-                    }
-                }
-            }
-        }
-        stage('Build Oddballs') {
-            steps {
-                script {
-                    docker.withRegistry('https://registry.hub.docker.com/',   "dockerhub-${maintainer}") {
-                        def baseImg = docker.build("${maintainer}/${imagename}:ex101.1.1", "--no-cache --pull ex101/ex101.1.1")
-                        baseImg.push("ex101.1.1")
-
-                        baseImg = docker.build("${maintainer}/${imagename}:ex211.1.1", "--no-cache --pull ex211/ex211.1.1")
-                        baseImg.push("ex211.1.1")
-
-                        baseImg = docker.build("${maintainer}/${imagename}:ex301.4.1", "--no-cache --pull ex301/ex301.4.1")
-                        baseImg.push("ex301.4.1")
                     }
                 }
             }
@@ -114,7 +109,7 @@ pipeline {
         stage('Notify') {
             steps{
                 echo "$maintainer"
-                slackSend color: 'good', message: "${maintainer}/${imagename} set pushed to DockerHub"
+                slackSend color: 'good', message: "${maintainer}/${imagename} version ${tag} pushed to DockerHub"
             }
         }
     }
@@ -124,7 +119,7 @@ pipeline {
         }
         failure {
             // slackSend color: 'good', message: "Build failed"
-            handleError("BUILD ERROR: There was a problem building ${maintainer}/${imagename}:${tag}.")
+            handleError("BUILD ERROR: There was a problem building ${maintainer}/${imagename} version ${tag}.")
         }
     }
 }
@@ -159,10 +154,10 @@ def generateTagSet() {
 def build(tagSet) {
     def builds = [:]
 
-    for (String tag : tagSet) {
-        def baseImg = docker.build("${maintainer}/${imagename}:${tag}", "--no-cache ${tag.tokenize('.')[0]}/${tag}")
-        echo "built ${tag}; adding to the push queue"
-        builds.put(tag, baseImg);
+    for (String tags : tagSet) {
+        def baseImg = docker.build("${maintainer}/${imagename}:${tags}-${tag}", "--no-cache --build-arg VERSION_TAG=${tag} ex${tags.tokenize('.')[0]}/ex${tags}")
+        echo "built ${tags}-${tag}; adding to the push queue"
+        builds.put("${tags}-${tag}", baseImg);
     }
 
     builds

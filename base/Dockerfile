@@ -1,6 +1,10 @@
-FROM unicon/shibboleth-idp:3.3.3 as idp 
+FROM tier/shib-idp:3.4.3_20190201 as idp
 
-FROM tier/grouper:2.4.0-a2-u0-w0-p0-test
+# Grouper version for the entire GTE
+FROM tier/grouper:2.4.0-a80-u51-w10-p11-20191031-rc1
+
+# Disable docker HEALTHCHECK inherited from tier/shib-sp
+HEALTHCHECK NONE
 
 LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="TIER" \
@@ -9,7 +13,7 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       ImageOS=centos7
 
 ENV ENV=training \
-    USERTOKEN=3.2.0_base
+    USERTOKEN=gte-base
 
 RUN yum install -y epel-release \
     && yum install -y emacs mariadb mariadb-server nano openldap openldap-clients openldap-servers phpMyAdmin phpldapadmin \
@@ -17,7 +21,7 @@ RUN yum install -y epel-release \
 
 COPY container_files/seed-data/ /seed-data/
 
-RUN mysql_install_db \
+RUN mysql_install_db --force \
     && chown -R mysql:mysql /var/lib/mysql/ \
     && sed -i 's/^\(bind-address\s.*\)/# \1/' /etc/my.cnf \
     && sed -i 's/^\(log_error\s.*\)/# \1/' /etc/my.cnf \
@@ -79,7 +83,8 @@ COPY container_files/var-www-html/ /var/www/html/
 RUN cp /opt/tier-support/grouper.xml /opt/tier-support/grouper-ws.xml /opt/tomcat/conf/Catalina/localhost/ \
     && chown -R tomcat /opt/shibboleth-idp/ \
     && chmod -R 700 /opt/shibboleth-idp/ \
-    && chmod +rx /var/www/html/app/index.py
+    && chmod +rx /var/www/html/app/index.py \
+    && /opt/shibboleth-idp/bin/build.sh
 
 EXPOSE 389 3306 4443
 

@@ -1,4 +1,5 @@
-FROM tier/grouper-training-env:ex401.4.1
+ARG VERSION_TAG
+FROM tier/gte:401.4.1-$VERSION_TAG
 
 LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="TIER" \
@@ -6,7 +7,7 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       ImageName=$imagename \
       ImageOS=centos7
 
-ENV USERTOKEN=ex401.4.end
+ENV USERTOKEN=gte-401.4.end
 
 COPY container_files/seed-data/ /seed-data/
 

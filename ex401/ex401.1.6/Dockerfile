@@ -1,4 +1,5 @@
-FROM tier/grouper-training-env:ex401.1.5
+ARG VERSION_TAG
+FROM tier/gte:401.1.5-$VERSION_TAG
 
 LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="TIER" \
@@ -6,4 +7,4 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       ImageName=$imagename \
       ImageOS=centos7
 
-ENV USERTOKEN=ex401.1.6
+ENV USERTOKEN=gte-401.1.6

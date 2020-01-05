@@ -1,4 +1,5 @@
-FROM tier/grouper-training-env:ex401.2.3
+ARG VERSION_TAG
+FROM tier/gte:401.2.3-$VERSION_TAG
 
 LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="TIER" \
@@ -6,7 +7,7 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       ImageName=$imagename \
       ImageOS=centos7
 
-ENV USERTOKEN=ex401.2.4
+ENV USERTOKEN=gte-401.2.4
 
 COPY container_files/seed-data/ /seed-data/
 COPY container_files/idp/ /opt/shibboleth-idp/

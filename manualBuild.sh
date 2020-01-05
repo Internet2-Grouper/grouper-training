@@ -1,5 +1,7 @@
-docker build --pull --tag=tier/grouper-training-env:base base/ \
-&& docker build --tag=tier/grouper-training-env:full_demo full-demo \
+source ./buildVersion.sh
+echo "Building tier/gte version ${VERSION_TAG}"
+docker build --pull --tag=tier/gte:base-${VERSION_TAG} base/ \
+&& docker build --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:full_demo-${VERSION_TAG} full-demo \
 
 pushd ex101
 ./manualBuild.sh
