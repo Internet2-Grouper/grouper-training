@@ -7,7 +7,11 @@ TODO
 - Once upgrading to 2.6.9, can remove gsh code marked "Temporary fix for GRP-4024" from bootstrap.gsh files
 - Bug in 2.6.8, attr_read isn't enough to see attributes; need admin privileges on the object to see the option in the menu
 - 301.6 and 301.7 slides need to be finished
-- 301.8 view privilege on the App folder not enough for kjenkins to view; needs create priv
+- 301.8 view privilege on the App folder not enough for kjenkins to view; needs create priv (make a JIRA for this)
+- web services in the GTE is protected by sso, so inaccessible by WS clients
+- xmlstarlet is not in the Amazon Linux 2 standard images but is in the EPEL repository
+- Somehow add docker-compose to the vms so we don't have to download it
+
 
 202202
 -------
