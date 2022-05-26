@@ -530,6 +530,8 @@ def group = new GroupSave(gs).assignName("ref:role:all_facstaff").assignDisplayE
     group.addMember(s, false)
 }
 
+assignObjectTypeForGroup(group, "ref", "HR, IAM", "Combines the All Faculty plus All Staff reference groups")
+
 
 /***** Schedule jobs is an upgrade task for 2.5.55 ****/
 

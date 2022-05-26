@@ -93,7 +93,8 @@ RUN chown -R tomcat /opt/shibboleth-idp/ \
 RUN chown -R tomcat:tomcat /opt/grouper/grouperWebapp
 RUN chown -R tomcat:tomcat /opt/tomee
 
-ENV GROUPER_START_DELAY_SECONDS=10
+ENV GROUPER_START_DELAY_SECONDS=10 \
+    GROUPER_WS_GROUPER_AUTH=true
 
 # note 5005 is for remote Java debugging
 EXPOSE 389 3306 8080 5005
