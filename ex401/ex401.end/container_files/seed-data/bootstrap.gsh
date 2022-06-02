@@ -183,7 +183,7 @@ attributeAssign.attributeValueDelegate.with {
     assignValue(LoaderLdapUtils.grouperLoaderLdapFilterName(), "(cn=vpn_users)")
     assignValue(LoaderLdapUtils.grouperLoaderLdapSubjectAttributeName(), "member")
     assignValue(LoaderLdapUtils.grouperLoaderLdapSearchDnName(), "ou=groups,dc=internet2,dc=edu")
-    assignValue(LoaderLdapUtils.grouperLoaderLdapQuartzCronName(), "0 * * * * ?")
+    assignValue(LoaderLdapUtils.grouperLoaderLdapQuartzCronName(), "0 15 10 * * ?")
     assignValue(LoaderLdapUtils.grouperLoaderLdapSourceIdName(), "eduLDAP")
     assignValue(LoaderLdapUtils.grouperLoaderLdapSubjectIdTypeName(), "subjectIdentifier")
     assignValue(LoaderLdapUtils.grouperLoaderLdapSearchScopeName(), "SUBTREE_SCOPE")
