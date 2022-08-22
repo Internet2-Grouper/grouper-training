@@ -13,11 +13,6 @@ import java.text.SimpleDateFormat;
 
 GrouperSession gs = GrouperSession.start(SubjectFinder.findByIdentifierAndSource("banderson", "eduLDAP", true))
 
-
-/***** Temporary fix for GRP-4024 *****/
-import edu.internet2.middleware.grouper.cfg.text.GrouperTextContainer
-
-
 /* Creating a class for methods helps with gsh from the command line, which can't do functions called from other functions */
 class HelperMethods {
     static void assignObjectTypeForGroup(Group g, String type, String owner=null, String description=null) {
@@ -63,9 +58,6 @@ class HelperMethods {
         templateLogic.stemId = parentStem.uuid
         templateLogic.stemTemplateContainer = stemTemplateContainer
 
-        /***** Temporary fix for GRP-4024 *****/
-        GrouperTextContainer.assignThreadLocalVariable("groupStemTemplateContainer", stemTemplateContainer)
-
         List<ServiceAction> selectedServiceActions = []
         if (myServiceActionIds == null || myServiceActionIds.isEmpty()) {
             selectedServiceActions = templateLogic.getServiceActions()
@@ -94,9 +86,6 @@ class HelperMethods {
         GrouperTemplatePolicyGroupLogic policyTemplateLogic = new GrouperTemplatePolicyGroupLogic()
         policyTemplateLogic.stemId = parentStem.uuid
         policyTemplateLogic.stemTemplateContainer = policyStemTemplateContainer
-
-        /***** Temporary fix for GRP-4024 *****/
-        GrouperTextContainer.assignThreadLocalVariable("groupStemTemplateContainer", policyStemTemplateContainer)
 
         // simulate checking certain boxes in the ui
         List<ServiceAction> selectedServiceActions = []

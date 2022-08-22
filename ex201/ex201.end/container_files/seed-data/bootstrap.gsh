@@ -21,9 +21,6 @@ java.util.Date RECENT_GRAD_END_DATE = cal.time
 /***** END Defaults that may need to be changed for each class *****/
 
 
-/***** Temporary fix for GRP-4024 *****/
-import edu.internet2.middleware.grouper.cfg.text.GrouperTextContainer
-
 /***** Start of script *****/
 GrouperSession gs = GrouperSession.start(SubjectFinder.findByIdentifierAndSource("banderson", "eduLDAP", true))
 
@@ -72,9 +69,6 @@ class HelperMethods {
         templateLogic.stemId = parentStem.uuid
         templateLogic.stemTemplateContainer = stemTemplateContainer
 
-        /***** Temporary fix for GRP-4024 *****/
-        GrouperTextContainer.assignThreadLocalVariable("groupStemTemplateContainer", stemTemplateContainer)
-
         List<ServiceAction> selectedServiceActions = []
         if (myServiceActionIds == null || myServiceActionIds.isEmpty()) {
             selectedServiceActions = templateLogic.getServiceActions()
@@ -103,9 +97,6 @@ class HelperMethods {
         GrouperTemplatePolicyGroupLogic policyTemplateLogic = new GrouperTemplatePolicyGroupLogic()
         policyTemplateLogic.stemId = parentStem.uuid
         policyTemplateLogic.stemTemplateContainer = policyStemTemplateContainer
-
-        /***** Temporary fix for GRP-4024 *****/
-        GrouperTextContainer.assignThreadLocalVariable("groupStemTemplateContainer", policyStemTemplateContainer)
 
         // simulate checking certain boxes in the ui
         List<ServiceAction> selectedServiceActions = []
