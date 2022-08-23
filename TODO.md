@@ -2,8 +2,9 @@ TODO
 =====
 
 
-20220X
-- look for both 202205-POST (./gte) and 202205 (Jenkinsfile etc) when changing image versions
+202209
+-------
+- EduPersonEntitlement full sync is not logging
 
 202205
 -------
