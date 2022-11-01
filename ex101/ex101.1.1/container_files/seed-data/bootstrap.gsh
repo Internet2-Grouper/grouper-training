@@ -386,6 +386,8 @@ config.propertyName("provisioner.eduPersonEntitlement.metadata.0.formElementType
 config.propertyName("provisioner.eduPersonEntitlement.metadata.0.name").value('''md_entitlementValue''').store()
 config.propertyName("provisioner.eduPersonEntitlement.metadata.0.showForGroup").value('''true''').store()
 config.propertyName("provisioner.eduPersonEntitlement.metadata.0.valueType").value('''string''').store()
+config.propertyName("provisioner.eduPersonEntitlement.metadata.0.canChange").value('''true''').store()
+config.propertyName("provisioner.eduPersonEntitlement.metadata.0.canUpdate").value('''true''').store()
 config.propertyName("provisioner.eduPersonEntitlement.numberOfEntityAttributes").value('''4''').store()
 config.propertyName("provisioner.eduPersonEntitlement.numberOfGroupAttributes").value('''1''').store()
 config.propertyName("provisioner.eduPersonEntitlement.numberOfMetadata").value('''1''').store()
