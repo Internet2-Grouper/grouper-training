@@ -18,7 +18,7 @@ ENV ENV=training \
 
 # 2021-01-13 the phpldapadmin in epel is 1.2.5 which is incompatible with php 5.4.x
 RUN yum install -y epel-release \
-    && yum install -y mariadb mariadb-server nano openldap openldap-clients openldap-servers phpMyAdmin \
+    && yum install -y mariadb mariadb-server nano openldap openldap-clients openldap-servers phpMyAdmin golang \
           https://archive.fedoraproject.org/pub/archive/epel/7.2020-10-05/x86_64/Packages/p/phpldapadmin-1.2.3-10.el7.noarch.rpm \
     && yum clean all
 
@@ -53,6 +53,8 @@ RUN cp /usr/share/openldap-servers/DB_CONFIG.example /var/lib/ldap/DB_CONFIG \
     && ldapadd -x -D cn=root,dc=internet2,dc=edu -w password -f /seed-data/users.ldif \
     && pkill -HUP slapd \
     && while curl -s ldap://localhost:389 > /dev/null; do echo waiting for ldap to stop; sleep 1; done
+
+RUN go install github.com/mailhog/MailHog@v1.0.1
 
 COPY container_files/conf/* /opt/grouper/grouperWebapp/WEB-INF/classes/
 COPY container_files/conf/grouperText/* /opt/grouper/grouperWebapp/WEB-INF/classes/grouperText/
@@ -97,6 +99,8 @@ ENV GROUPER_START_DELAY_SECONDS=10 \
     GROUPER_WS_GROUPER_AUTH=true
 
 # note 5005 is for remote Java debugging
-EXPOSE 389 3306 8080 5005
+# 1025 is MailHog SMTP server
+# 8025 is MailHog HTTP server
+EXPOSE 389 3306 8080 5005 1025 8025
 
 CMD ["grouper"]

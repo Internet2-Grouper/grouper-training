@@ -64,11 +64,24 @@ Group globalDeny = new GroupSave(gs).assignName("ref:iam:global_deny").assignCre
 assignObjectTypeForGroup(globalDeny, "ref", "Identity and Access Management", "Global deny group")
 
 
-// Set include/exclude properties
+// Set grouper.properties
 
 GrouperDbConfig config = new GrouperDbConfig().configFileName("grouper.properties")
 
 config.propertyName("provisioner.eduPersonAffiliation.canFullSync").value('''true''').store()
+
+// email settings
+config.propertyName("grouper.ui.url").value('''https://localhost:8443/grouper/''').store()
+config.propertyName("mail.smtp.server").value('''localhost''').store()
+config.propertyName("mail.smtp.port").value('''1025''').store()
+config.propertyName("mail.smtp.ssl").value('''false''').store()
+config.propertyName("mail.smtp.starttls.enable").value('''false''').store()
+config.propertyName("mail.smtp.from.address").value('''grouper@internet2.edu.invalid''').store()
+config.propertyName("mail.smtp.externalSystemTestToType").value('''emailAddress''').store()
+config.propertyName("mail.smtp.externalSystemTestToAddress").value('''grouper@internet2.edu.invalid''').store()
+config.propertyName("mail.smtp.externalSystemTestSubject").value('''Test of Grouper mail''').store()
+config.propertyName("mail.smtp.externalSystemTestBody").value('''This is a test of grouper mail''').store()
+
 
 // Autopopulate policy deny group
 config.propertyName("grouper.lockoutGroup.name.0").value('''ref:iam:global_deny''').store()
