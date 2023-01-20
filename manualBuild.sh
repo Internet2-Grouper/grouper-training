@@ -9,7 +9,7 @@ if [ "$result" -ne 0 ]; then
 fi
 
 for lesson in ex101 ex201 ex401; do
-  pushd ex101
+  pushd $lesson
   ./manualBuild.sh
   result=$?
   if [ "$result" -ne 0 ]; then
