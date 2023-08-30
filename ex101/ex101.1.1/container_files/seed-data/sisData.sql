@@ -12589,18 +12589,19 @@ insert into sis_stu_programs (person_id, program_idx, acad_career_id, grad_year_
 ('800002994',1,'UGRD','2025','AS','MCB','AC'),
 ('800002998',1,'UGRD','2025','AS','PHY','AC');
 
-/* make the original term ranges more relevant to the current year -- march 2023 should have 2022 (recent grads) and active classes 2023-2026 */
+/* make the original term ranges more relevant to the current year -- october 2023 should have 2023 (recent grads) and active classes 2024-2027 */
 
-update sis_stu_programs set grad_year_expected = convert(grad_year_expected, UNSIGNED INTEGER) + 1 where grad_year_expected is not null;
+update sis_stu_programs set grad_year_expected = convert(grad_year_expected, UNSIGNED INTEGER) + 2 where grad_year_expected is not null;
 /*
 count(*) | grad_year_expected
 ---------+-------------------
       57 | null
-     316 | 2022
-     301 | 2023
-     292 | 2024
-     306 | 2025
-     378 | 2026
+     316 | 2023
+     301 | 2024
+     292 | 2025
+     306 | 2026
+     378 | 2027
+
 */
 
 commit;
