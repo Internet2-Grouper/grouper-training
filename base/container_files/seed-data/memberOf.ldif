@@ -5,7 +5,7 @@ objectclass: top
 olcmoduleload: memberof.la
 olcmodulepath: /usr/lib64/openldap
 
-dn: olcOverlay={0}memberof,olcDatabase={2}hdb,cn=config
+dn: olcOverlay={0}memberof,olcDatabase={2}mdb,cn=config
 objectClass: olcConfig
 objectClass: olcMemberOf
 objectClass: olcOverlayConfig
@@ -19,7 +19,7 @@ objectclass: top
 olcmoduleload: refint.la
 olcmodulepath: /usr/lib64/openldap
 
-dn: olcOverlay={1}refint,olcDatabase={2}hdb,cn=config
+dn: olcOverlay={1}refint,olcDatabase={2}mdb,cn=config
 objectClass: olcConfig
 objectClass: olcOverlayConfig
 objectClass: olcRefintConfig

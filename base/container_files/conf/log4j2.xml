@@ -5,7 +5,7 @@
     </Properties>
     <Appenders>
         <File name="CATALINA" fileName="/tmp/logpipe">
-            <PatternLayout pattern="tomee;catalina.out;${env:ENV};${env:USERTOKEN};${layout}"/>
+            <PatternLayout pattern="tomcat;catalina.out;${env:ENV};${env:USERTOKEN};${layout}"/>
         </File>
         <Console name="stderr" target="SYSTEM_ERR">
           <PatternLayout pattern="grouper;${ENV};${USERTOKEN};${layout}"/>

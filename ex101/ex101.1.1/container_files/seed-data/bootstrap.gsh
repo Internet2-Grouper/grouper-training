@@ -577,6 +577,10 @@ def group = new GroupSave(gs).assignName("ref:role:all_facstaff").assignDisplayE
 assignObjectTypeForGroup(group, "ref", "HR, IAM", "Combines the All Faculty plus All Staff reference groups")
 
 
+/***** Empty the changelog temp now, to save on the first container startup ****/
+
+loaderRunOneJob("CHANGE_LOG_changeLogTempToChangeLog")
+
 /***** Schedule jobs is an upgrade task for 2.5.55 ****/
 
 GrouperLoader.scheduleJobs()

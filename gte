@@ -1,7 +1,9 @@
 #! /bin/bash
 
 REPOSITORY=tier/gte
-VERSION_TAG=202310
+if [ -z "$VERSION_TAG" ]; then
+  VERSION_TAG=202310
+fi
 
 EXTRA_ARGS=
 
