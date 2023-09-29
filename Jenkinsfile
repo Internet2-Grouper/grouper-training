@@ -15,7 +15,7 @@
 TARGET_BRANCH = '202310-multiarch'
 
 EXERCISE_FOLDERS = [
-    "base":       "base",
+//    "base":       "base",
     "101.1.1":    "ex101/ex101.1.1",
     "201.end":    "ex201/ex201.end",
     "401.end":    "ex401/ex401.end",
