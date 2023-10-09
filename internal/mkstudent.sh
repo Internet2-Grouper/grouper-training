@@ -28,7 +28,8 @@ docker pull "tier/gte:401.end-$GROUPER_GTE_DOCKER_BRANCH"
 MY_IP=$(curl icanhazip.com)
 
 # Generate a password
-PASS=$(od -An -N32 -i /dev/random | md5sum | cut -c1-8)
+#PASS=$(od -An -N32 -i /dev/random | md5sum | cut -c1-8)
+PASS=Gmg86m3ZYalbiaohvaTZ
 #ENCRYPTED_PASS=$(perl -e 'print crypt($ARGV[0], "password")' $PASS)
 
 groupadd -g 1002 student
