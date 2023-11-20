@@ -2,7 +2,7 @@
 
 REPOSITORY=tier/gte
 if [ -z "$VERSION_TAG" ]; then
-  VERSION_TAG=202310
+  VERSION_TAG=202312
 fi
 
 EXTRA_ARGS=
@@ -36,16 +36,15 @@ if [ "$is_foreground" != 1 ]; then
   EXTRA_ARGS="$EXTRA_ARGS -d"
 fi
 
-if [ -z "$1" ]
-  then
-    echo "Pass in which gte environment to spin up:"
-    # Get all container tags for tier/gte:*-2021xx
-    my_array=( $(docker images "$REPOSITORY" --format '{{.Tag}}' | grep -- "-$VERSION_TAG$" | sed -e "s/-$VERSION_TAG$//" | sort ) )
-    for i in "${my_array[@]}"
-    do
-      echo $i
-    done
-    exit 1
+if [ -z "$1" ]; then
+  echo "Pass in which gte environment to spin up:"
+  # Get all container tags for tier/gte:*-2021xx
+  #my_array=( $(docker images "$REPOSITORY" --format '{{.Tag}}' | grep -- "-$VERSION_TAG$" | sed -e "s/-$VERSION_TAG$//" | sort ) )
+  mapfile -t my_array < <(docker images "$REPOSITORY" --format '{{.Tag}}' | grep -- "-$VERSION_TAG$" | sed -e "s/-$VERSION_TAG$//" | sort)
+  for i in "${my_array[@]}"; do
+    echo $i
+  done
+  exit 1
 fi
 
 LESSON_ID=$1
@@ -64,6 +63,6 @@ fi
 
 #docker stop "$1" 2> /dev/null
 #docker rm "$1" 2> /dev/null
-#docker run -d -p 8443:443 --name $1 tier/gte:"$1"-202310
+#docker run -d -p 8443:443 --name $1 tier/gte:"$1"-202312
 echo "Starting container tier/gte:"$LESSON_ID"-$VERSION_TAG"
 docker run -p 8443:443 $EXTRA_ARGS --name $LESSON_ID tier/gte:"$LESSON_ID"-$VERSION_TAG $*
