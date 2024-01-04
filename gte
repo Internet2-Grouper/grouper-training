@@ -2,7 +2,7 @@
 
 REPOSITORY=tier/gte
 if [ -z "$VERSION_TAG" ]; then
-  VERSION_TAG=202312
+  VERSION_TAG=202403
 fi
 
 EXTRA_ARGS=
@@ -63,6 +63,6 @@ fi
 
 #docker stop "$1" 2> /dev/null
 #docker rm "$1" 2> /dev/null
-#docker run -d -p 8443:443 --name $1 tier/gte:"$1"-202312
+#docker run -d -p 8443:443 --name $1 tier/gte:"$1"-202403
 echo "Starting container tier/gte:"$LESSON_ID"-$VERSION_TAG"
 docker run -p 8443:443 $EXTRA_ARGS --name $LESSON_ID tier/gte:"$LESSON_ID"-$VERSION_TAG $*

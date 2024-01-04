@@ -8,7 +8,7 @@ security group: gte-training
 tag env training
 
 
-user data script from https://github.internet2.edu/docker/grouper_training/raw/202312/internal/userdata.sh
+user data script from https://github.internet2.edu/docker/grouper_training/raw/202403/internal/userdata.sh
 
 ssh -i gte-training-master.pem ec2-user@3.136.154.33
 
