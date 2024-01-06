@@ -2,6 +2,12 @@ TODO
 =====
 
 
+202403
+------
+- pgAdmin not working
+- need content for data fields
+- attributes app may not work; need to test
+
 202209
 -------
 - EduPersonEntitlement full sync is not logging

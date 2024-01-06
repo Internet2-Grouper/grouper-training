@@ -1,6 +1,17 @@
 #!/bin/bash
 
+
 . /usr/local/bin/library.sh
+
+. /usr/local/bin/librarySetupPipe.sh \
+    && setupPipe_httpdLog \
+    && setupPipe_logging \
+    && setupPipe_shibdLog \
+    && setupPipe_supervisordLog \
+    && setupPipe_tomcatLog \
+    && setupPipe_tomcatLog \
+    && setupPipe_tomcatAccessLog
+
 prep_conf
 
 prep_ui

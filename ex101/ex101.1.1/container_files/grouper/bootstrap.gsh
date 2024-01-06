@@ -1,9 +1,25 @@
+/** START groovysh.profile imports for development, so don't need manual imports **/
+//<editor-fold desc="groovysh.profile">
+//:set verbosity QUIET
+//:set interpreterMode false
+
+
+import edu.internet2.middleware.grouper.*;
+import edu.internet2.middleware.grouper.app.gsh.*;
+import edu.internet2.middleware.grouper.privs.*;
+import edu.internet2.middleware.grouper.misc.*;
+import edu.internet2.middleware.grouper.app.misc.*
+import edu.internet2.middleware.grouper.util.*
+import edu.internet2.middleware.subject.*
+//</editor-fold>
+/** END groovysh.profile imports **/
+
 import edu.internet2.middleware.grouper.app.grouperTypes.*
 import edu.internet2.middleware.grouper.app.loader.db.Hib3GrouperLoaderLog
 import edu.internet2.middleware.grouper.cfg.dbConfig.GrouperDbConfig
 import org.quartz.JobKey
 
-GrouperSession gs = GrouperSession.startRootSession();
+GrouperSession gs = GrouperSession.startRootSession()
 
 static void assignObjectTypeForGroup(Group g, String type, String owner=null, String description=null) {
     new GdgTypeGroupSave().
@@ -30,13 +46,14 @@ static void assignObjectTypeForStem(Stem s, String type, String owner=null, Stri
 // MySQL sometimes fails due to deadlock. Try a few times before aborting
 //     (java.sql.BatchUpdateException: Deadlock found when trying to get lock; try restarting transaction)
 static boolean runJobUntilSucceeds(GrouperSession gs, Group group, String jobName, int panic = 3) {
+    int countdown = panic
     boolean ranOK = false
-    while (!ranOK && panic-- > 0) {
+    while (!ranOK && countdown-- > 0) {
         try {
             GrouperLoader.runJobOnceForGroup(gs, group)
             ranOK = true
         } catch (Exception e) {
-            println "GSH ERROR in ${jobName} (will try ${panic} more times): ${e.message}"
+            println "GSH ERROR in ${jobName} (will try ${countdown} more times): ${e.message}"
             Thread.sleep(5000)
         }
     }
@@ -100,7 +117,6 @@ config.propertyName("grouper.membership.customComposite.compositeType.1").value(
 config.propertyName("grouper.membership.customComposite.groupName.1").value('''ref:role:all_facstaff''').store()
 
 
-
 /***** Employee by Dept Loader *****/
 
 def group = new GroupSave(gs).assignName("etc:loader:hr:employeeDeptLoader").assignCreateParentStemsIfNotExist(true).assignDisplayName("etc:loader:HR:employeeDeptLoader").save()
@@ -108,7 +124,7 @@ def group = new GroupSave(gs).assignName("etc:loader:hr:employeeDeptLoader").ass
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "hr")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
@@ -143,20 +159,20 @@ def group = new GroupSave(gs).assignName("etc:loader:sis:courseLoader").assignCr
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "sis")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUPS_LIKE, "basis:sis:course:%")
-group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''SELECT E.person_id AS subject_id, 'eduLDAP' AS subject_source_id, concat('basis:sis:course:', lower(C.dept_abbr), ':', lower(C.dept_abbr), C.course_num, ':', role) AS group_name
+group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''SELECT E.person_id AS subject_id, 'eduLDAP' AS subject_source_id, concat('basis:sis:course:', lower(C.dept_id), ':', lower(C.dept_id), C.course_num, ':', role) AS group_name
  FROM sis_enrollment E
  JOIN sis_courses C ON E.course_id = C.course_id
- JOIN hr_depts D ON C.dept_id = D.dept_id''')
-group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''SELECT DISTINCT concat('basis:sis:course:',lower(C.dept_abbr), ':', lower(C.dept_abbr), C.course_num, ':', role) AS group_name,
- concat('basis:Student Information Systems:Courses:', D.name,' (', D.abbrev, '):', C.dept_abbr, C.course_num, ' ', replace(C.title, ':', ' -'), ':', C.dept_abbr, C.course_num, ' ', UPPER(substring(role,1,1)), lower(substring(role,2))) AS group_display_name
+ JOIN sis_acad_depts D ON C.dept_id = D.dept_id''')
+group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''SELECT DISTINCT concat('basis:sis:course:',lower(C.dept_id), ':', lower(C.dept_id), C.course_num, ':', role) AS group_name,
+ concat('basis:Student Information Systems:Courses:', D.name,' (', D.dept_id, '):', C.dept_id, C.course_num, ' ', replace(C.title, ':', ' -'), ':', C.dept_id, C.course_num, ' ', UPPER(substring(role,1,1)), lower(substring(role,2))) AS group_display_name
  FROM sis_enrollment E
  JOIN sis_courses C ON E.course_id = C.course_id
- JOIN hr_depts D ON C.dept_id = D.dept_id''')
+ JOIN sis_acad_depts D ON C.dept_id = D.dept_id''')
 
 
 GrouperLoaderType.validateAndScheduleSqlLoad(group, null, false)
@@ -173,15 +189,15 @@ def group = new GroupSave(gs).assignName("etc:loader:sis:studentCareerLoader").a
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "sis")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUPS_LIKE, "basis:sis:career:%")
-group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''select distinct person_id as subject_id, 'eduLDAP' as subject_source_id, concat('basis:sis:career:', lower(acad_career_id), ':', ifnull(grad_year_expected, 'no_year')) as group_name
+group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''select distinct person_id as subject_id, 'eduLDAP' as subject_source_id, concat('basis:sis:career:', lower(acad_career_id), ':', coalesce(grad_year_expected, 'no_year')) as group_name
  from sis_stu_programs''')
-group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''select distinct concat('basis:sis:career:', lower(P.acad_career_id), ':', ifnull(grad_year_expected, 'no_year')) as group_name,
- concat('basis:Student Information Systems:Careers:', C.description, ' (', P.acad_career_id, '):', P.acad_career_id, ' ', ifnull(grad_year_expected, 'No Year')) as group_display_name
+group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''select distinct concat('basis:sis:career:', lower(P.acad_career_id), ':', coalesce(grad_year_expected, 'no_year')) as group_name,
+ concat('basis:Student Information Systems:Careers:', C.description, ' (', P.acad_career_id, '):', P.acad_career_id, ' ', coalesce(grad_year_expected, 'No Year')) as group_display_name
  from sis_stu_programs P join sis_acad_careers C on P.acad_career_id = C.acad_career_id''')
 
 
@@ -199,14 +215,14 @@ def group = new GroupSave(gs).assignName("etc:loader:sis:studentCareerByGradYear
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "sis")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUPS_LIKE, "basis:sis:exp_grad_year:%")
-group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''select distinct person_id as subject_id, 'eduLDAP' as subject_source_id, concat('basis:sis:exp_grad_year:', ifnull(grad_year_expected, 'no_year')) as group_name
+group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''select distinct person_id as subject_id, 'eduLDAP' as subject_source_id, concat('basis:sis:exp_grad_year:', coalesce(grad_year_expected, 'no_year')) as group_name
  from sis_stu_programs''')
-group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''select distinct concat('basis:sis:exp_grad_year:', ifnull(grad_year_expected, 'no_year')) as group_name,
+group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''select distinct concat('basis:sis:exp_grad_year:', coalesce(grad_year_expected, 'no_year')) as group_name,
  concat('basis:Student Information Systems:Expected Grad Year:', case when grad_year_expected is null then 'No Grad Year' else concat('Class of ',  grad_year_expected) end ) as group_display_name
  from sis_stu_programs P join sis_acad_careers C on P.acad_career_id = C.acad_career_id''')
 
@@ -225,7 +241,7 @@ def group = new GroupSave(gs).assignName("etc:loader:sis:overallProgStatusLoader
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "sis")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
@@ -252,17 +268,17 @@ def group = new GroupSave(gs).assignName("etc:loader:sis:yearAndProgStatusLoader
 GroupType loaderType = GroupTypeFinder.find("grouperLoader", false)
 group.addType(loaderType, false)
 
-group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "grouper")
+group.setAttribute(GrouperLoader.GROUPER_LOADER_DB_NAME, "sis")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_TYPE, "SQL_GROUP_LIST")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_SCHEDULE_TYPE, "CRON")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUARTZ_CRON, "0 0 6 * * ?")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUPS_LIKE, "basis:sis:prog_status:year:%")
 group.setAttribute(GrouperLoader.GROUPER_LOADER_QUERY, '''select P.person_id AS subject_id, 'eduLDAP' AS subject_source_id,
- concat('basis:sis:prog_status:year:', lower(P.prog_status_id), ':', ifnull(grad_year_expected, 'no_year')) AS group_name
+ concat('basis:sis:prog_status:year:', lower(P.prog_status_id), ':', coalesce(grad_year_expected, 'no_year')) AS group_name
  from sis_stu_programs P''')
 group.setAttribute(GrouperLoader.GROUPER_LOADER_GROUP_QUERY, '''select distinct
- concat('basis:sis:prog_status:year:', lower(P.prog_status_id), ':', ifnull(grad_year_expected, 'no_year')) AS group_name,
- concat('basis:Student Information Systems:Program Status:by Program Status and Year:', PS.description, ' (', PS.prog_status_id, '):', PS.description, ' ', ifnull(grad_year_expected, 'No Year')) AS group_display_name
+ concat('basis:sis:prog_status:year:', lower(P.prog_status_id), ':', coalesce(grad_year_expected, 'no_year')) AS group_name,
+ concat('basis:Student Information Systems:Program Status:by Program Status and Year:', PS.description, ' (', PS.prog_status_id, '):', PS.description, ' ', coalesce(grad_year_expected, 'No Year')) AS group_display_name
  from sis_stu_programs P join sis_prog_status PS on P.prog_status_id = PS.prog_status_id''')
 
 
