@@ -2,8 +2,7 @@
 
 create table sis_courses (
     course_id    integer primary key,
-/*    dept_id      varchar(5), */
-    dept_id    varchar(5) references sis_acad_depts (dept_id),
+    dept_id      varchar(5) references sis_acad_depts (dept_id),
     course_num   varchar(5),
     title        varchar(200)
 );

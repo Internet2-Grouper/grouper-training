@@ -1,7 +1,7 @@
 /************* sis_enrollment *************/
 
 create table sis_enrollment (
-    course_id    integer,
+    course_id    integer references sis_courses (course_id),
     person_id    varchar(10),
     term         varchar(9),
     role         varchar(10),

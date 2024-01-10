@@ -130,7 +130,7 @@ create table sis_stu_programs (
     grad_year_expected varchar(10),
     school_id          varchar(10),
     acad_dept_id       varchar(10) references sis_acad_depts (dept_id),
-    prog_status_id     varchar(2),
+    prog_status_id     varchar(2) references sis_prog_status (prog_status_id),
     constraint pk_sis_stu_programs primary key (person_id, program_idx)
 );
 

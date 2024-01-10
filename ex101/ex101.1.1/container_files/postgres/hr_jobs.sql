@@ -1,12 +1,10 @@
 /************* hr_positions *************/
 
 create table hr_positions (
-    position_id   varchar(5),
-    dept_id       varchar(5),
+    position_id   varchar(5) primary key,
+    dept_id       varchar(5) references hr_depts (dept_id),
     role          varchar(10)
 );
-
-alter table hr_positions add primary key (position_id);
 
 insert into hr_positions (position_id, dept_id, role) values
 ('10000','10000','staff'),
@@ -1520,8 +1518,9 @@ insert into hr_positions (position_id, dept_id, role) values
 /************* hr_jobs *************/
 
 create table hr_jobs (
-    position_id   varchar(5),
-    person_id     varchar(10)
+    position_id   varchar(5) references hr_positions (position_id),
+    person_id     varchar(10),
+    constraint pk_hr_jobs primary key (position_id, person_id)
 );
 
 insert into hr_jobs (position_id, person_id) values
