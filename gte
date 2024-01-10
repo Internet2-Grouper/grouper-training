@@ -9,7 +9,7 @@ EXTRA_ARGS=
 
 show_help() {
   echo "$0 [--sql] [--ldap] [--fg|-it] [docker args ...] <gte lesson id> [container cmd ...]"
-  echo "    --sql:         Expose port 3306"
+  echo "    --sql:         Expose port 5432"
   echo "    --ldap:        Expose port 389"
   echo "    --fg:          Don't detach (i.e., don't run container with -d flag"
   echo "    -h|--help:     This help message"
@@ -19,7 +19,7 @@ show_help() {
 
 for arg in $*; do
   case $arg in
-        --sql) EXTRA_ARGS="$EXTRA_ARGS -p 3306:3306"; shift;;
+        --sql) EXTRA_ARGS="$EXTRA_ARGS -p 5432:5432"; shift;;
         --ldap) EXTRA_ARGS="$EXTRA_ARGS -p 389:389"; shift;;
         --fg) is_foreground=1; shift;;
         -it) is_foreground=1; EXTRA_ARGS="$EXTRA_ARGS $1"; shift;;
