@@ -735,7 +735,7 @@ config.propertyName("grouperDataProviderQuery.hr_person_positions.providerQueryS
 config.propertyName("grouperDataProviderQuery.hr_person_positions.providerQuerySubjectIdType").value('''subjectId''').store()
 config.propertyName("grouperDataProviderQuery.hr_person_positions.providerQuerySubjectSourceId").value('''eduLDAP''').store()
 config.propertyName("grouperDataProviderQuery.hr_person_positions.providerQueryType").value('''sql''').store()
-config.propertyName("grouperDataRow.hr_positions.descriptionHtml").value('''Something''').store()
+config.propertyName("grouperDataRow.hr_positions.descriptionHtml").value('''HR job assignments''').store()
 config.propertyName("grouperDataRow.hr_positions.rowAliases").value('''hr_positions''').store()
 config.propertyName("grouperDataRow.hr_positions.rowDataField.0.colDataFieldConfigId").value('''hr_position_id''').store()
 config.propertyName("grouperDataRow.hr_positions.rowDataField.0.rowKeyField").value('''true''').store()
