@@ -321,18 +321,16 @@ wri250Ref.grantPriv(wri250Sec.toSubject(), AccessPrivilege.READ)
 wri250Ref.grantPriv(wri250Sec.toSubject(), AccessPrivilege.UPDATE)
 
 // Add member as kjenkins
-
-GrouperSession gs2 = GrouperSession.start(SubjectFinder.findByIdentifierAndSource("kjenkins", "eduLDAP", true))
+GrouperSession.stopQuietly(gs)
+GrouperSession gs2 = GrouperSession.startBySubjectIdentifierAndSource("kjenkins", "eduLDAP")
 
 wri250Ref.addMember(SubjectFinder.findByIdentifierAndSource("mwest", "eduLDAP", true), false)
 
 // switch back to banderson
-GrouperSession.start(gs.subject)
+GrouperSession.stopQuietly(gs2)
+gs = GrouperSession.startBySubjectIdentifierAndSource("banderson", "eduLDAP")
 
 HelperMethods.addAttestation(wri250Ref, "true", "30")
-
-GrouperSession.stopQuietly(gs2);
-gs2 = GrouperSession.startRootSession();
 
 // Set a rule on the consultants group vpnConsultantsRef
 AttributeAssign attribAssign = vpnConsultantsRef.attributeDelegate.addAttribute(RuleUtils.ruleAttributeDefName()).attributeAssign
@@ -348,8 +346,6 @@ attribAssign.attributeValueDelegate.with {
     assignValue(RuleUtils.ruleThenEnumArg1Name(), "T")
 }
 
-GrouperSession.stopQuietly(gs2);
-gs2 = GrouperSession.startBySubjectIdentifierAndSource("kjenkins", "eduLDAP")
 
 vpnConsultantsRef.addMember(SubjectFinder.findByIdentifierAndSource("rjohnso5", "eduLDAP", true), false)
 
