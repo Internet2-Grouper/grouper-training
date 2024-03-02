@@ -11,7 +11,7 @@ import edu.internet2.middleware.grouper.grouperUi.beans.ui.GroupStemTemplateCont
 import java.text.SimpleDateFormat;
 
 
-GrouperSession gs = GrouperSession.start(SubjectFinder.findByIdentifierAndSource("banderson", "eduLDAP", true))
+GrouperSession gs = GrouperSession.startBySubjectIdentifierAndSource("banderson", "eduLDAP")
 
 /* Creating a class for methods helps with gsh from the command line, which can't do functions called from other functions */
 class HelperMethods {

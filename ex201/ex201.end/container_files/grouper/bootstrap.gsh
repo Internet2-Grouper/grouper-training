@@ -22,7 +22,7 @@ java.util.Date RECENT_GRAD_END_DATE = cal.time
 
 
 /***** Start of script *****/
-GrouperSession gs = GrouperSession.start(SubjectFinder.findByIdentifierAndSource("banderson", "eduLDAP", true))
+GrouperSession gs = GrouperSession.startBySubjectIdentifierAndSource("banderson", "eduLDAP")
 
 /* Creating a class for methods helps with gsh from the command line, which can't do functions called from other functions */
 class HelperMethods {
