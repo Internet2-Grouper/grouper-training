@@ -123,8 +123,8 @@ insert into hr_depts(dept_id, name, parent_dept_id, abbrev) values
 create table hr_orgs (
    dept_id         VARCHAR(5) primary key references hr_depts (dept_id),
    abbrev          VARCHAR(5),
-   min_dept_id     VARCHAR(5) references hr_depts (dept_id),
-   max_dept_id	   VARCHAR(5) references hr_depts (dept_id),
+   min_dept_id     VARCHAR(5),
+   max_dept_id	   VARCHAR(5),
    range_desc      VARCHAR(30)
 );
 

@@ -331,6 +331,8 @@ GrouperSession.start(gs.subject)
 
 HelperMethods.addAttestation(wri250Ref, "true", "30")
 
+GrouperSession.stopQuietly(gs2);
+gs2 = GrouperSession.startRootSession();
 
 // Set a rule on the consultants group vpnConsultantsRef
 AttributeAssign attribAssign = vpnConsultantsRef.attributeDelegate.addAttribute(RuleUtils.ruleAttributeDefName()).attributeAssign
@@ -345,6 +347,9 @@ attribAssign.attributeValueDelegate.with {
     assignValue(RuleUtils.ruleThenEnumArg0Name(), numberOfDays.toString())
     assignValue(RuleUtils.ruleThenEnumArg1Name(), "T")
 }
+
+GrouperSession.stopQuietly(gs2);
+gs2 = GrouperSession.startBySubjectIdentifierAndSource("kjenkins", "eduLDAP")
 
 vpnConsultantsRef.addMember(SubjectFinder.findByIdentifierAndSource("rjohnso5", "eduLDAP", true), false)
 
