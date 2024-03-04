@@ -81,7 +81,7 @@ insert into hr_depts(dept_id, name, parent_dept_id, abbrev) values
 ('90100', 'International Center for Ethics', '90000', 'ICFE'),
 ('90200', 'Institute for Social Science Research', '90000', 'ISSR'),
 ('90300', 'Research Center for Women''s Studies', '90000', 'RCWS'),
-('10310', 'Strategic Communnications', '10300', 'SCOM'),
+('10310', 'Strategic Communications', '10300', 'SCOM'),
 ('10320', 'Digital Communications', '10300', 'DCOM'),
 ('10330', 'Integrated Media', '10300', 'IMED'),
 ('10340', 'Integrated Design', '10300', 'INTD'),
