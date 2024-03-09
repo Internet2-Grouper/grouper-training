@@ -595,7 +595,7 @@ assignObjectTypeForGroup(group, "ref", "HR, IAM", "Combines the All Faculty plus
 
 /***** Empty the changelog temp now, to save on the first container startup ****/
 
-loaderRunOneJob("CHANGE_LOG_changeLogTempToChangeLog")
+//loaderRunOneJob("CHANGE_LOG_changeLogTempToChangeLog")
 
 /***** Schedule jobs is an upgrade task for 2.5.55 ****/
 
