@@ -14,7 +14,10 @@ yum -y install java-1.8.0-openjdk java-1.8.0-openjdk-devel wget mlocate emacs na
 
 yum -y install docker
 
-pip3 install docker-compose
+#pip3 install docker-compose
+
+curl -L https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m) -o /usr/local/bin/docker-compose
+chmod +x /usr/local/bin/docker-compose
 
 systemctl start docker
 
