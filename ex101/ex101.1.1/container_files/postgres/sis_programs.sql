@@ -1790,7 +1790,7 @@ insert into sis_stu_programs (person_id, program_idx, acad_career_id, grad_year_
 /* make the original term ranges more relevant to the current year -- march 2024 should have 2023 (recent grads) and active classes 2024-2027 */
 
 
-update sis_stu_programs set grad_year_expected = grad_year_expected::smallint + 2 where grad_year_expected is not null;
+update sis_stu_programs set grad_year_expected = grad_year_expected::smallint + 3 where grad_year_expected is not null;
 
 /*
 select count(*), grad_year_expected from sis_stu_programs group by 2 order by 2;
