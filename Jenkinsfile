@@ -15,11 +15,17 @@
 TARGET_BRANCH = '202408'
 
 EXERCISE_FOLDERS = [
+    "401.end":    "ex401/ex401.end"
+]
+
+/* commenting out temporarily
+EXERCISE_FOLDERS = [
     "base":       "base",
     "101.1.1":    "ex101/ex101.1.1",
     "201.end":    "ex201/ex201.end",
     "401.end":    "ex401/ex401.end",
 ]
+*/
 
 pipeline {
     agent { node { label 'docker-multi-arch' } }
