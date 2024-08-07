@@ -1,4 +1,4 @@
-FROM tier/shib-idp:4.3.1_20231218 as idp
+FROM i2incommon/shib-idp:latest4 as idp
 
 #FROM i2incommon/grouper:4.10.2 as grouper4
 
