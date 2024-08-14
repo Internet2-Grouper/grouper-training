@@ -21,7 +21,6 @@ EXERCISE_FOLDERS = [
     "401.end":    "ex401/ex401.end",
 ]
 
-
 pipeline {
     agent { node { label 'docker-multi-arch' } }
     environment {
