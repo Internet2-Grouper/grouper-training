@@ -8,7 +8,9 @@ if [ "$result" -ne 0 ]; then
     exit $result
 fi
 
-for lesson in ex101 ex201 ex401; do
+#EXERCISE_FOLDERS="ex101 ex201 ex401"
+EXERCISE_FOLDERS="ex101"
+for lesson in $EXERCISE_FOLDERS; do
   pushd $lesson
   ./manualBuild.sh
   result=$?
