@@ -12,8 +12,8 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="Internet2" \
       ImageType="Grouper" \
       ImageName="Grouper Training" \
-      Version="202408" \
-      ImageOS=rocky8
+      Version="202411" \
+      ImageOS=rocky9
 
 ENV ENV=training \
     USERTOKEN=gte-base
