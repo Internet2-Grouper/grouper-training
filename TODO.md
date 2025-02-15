@@ -1,6 +1,10 @@
 TODO
 =====
 
+202502
+------
+- LDAP add posix object classes (nis.schema) for better examples
+
 
 202403
 ------

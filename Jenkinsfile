@@ -12,7 +12,7 @@
  *  EXERCISE_FOLDERS has the image name and corresponding build folder
 **/
 
-TARGET_BRANCH = '202411'
+TARGET_BRANCH = '202503-pre'
 
 EXERCISE_FOLDERS = [
     "base":       "base",
