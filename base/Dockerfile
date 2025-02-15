@@ -52,8 +52,9 @@ RUN chown -R ldap:ldap /var/lib/ldap /etc/openldap/slapd.d \
     && ldapmodify -Y EXTERNAL -H ldapi:/// -f /tmp/base/ldap/domain.ldif \
     && ldapadd -H ldapi:/// -f /etc/openldap/schema/cosine.ldif \
     && ldapadd -H ldapi:/// -f /etc/openldap/schema/inetorgperson.ldif \
+    && ldapadd -H ldapi:/// -f /etc/openldap/schema/nis.ldif \
     && ldapadd -H ldapi:/// -f /tmp/base/ldap/memberOf.ldif \
-    && ldapadd -H ldapi:/// -f /tmp/base/ldap/eduPerson.ldif \
+    && ldapadd -H ldapi:/// -f /tmp/base/ldap/eduperson.ldif \
     && ldapadd -x -D cn=root,dc=internet2,dc=edu -w password -f /tmp/base/ldap/users.ldif \
     && pkill -HUP slapd \
     && while nc -z localhost 389 > /dev/null; do echo waiting for ldap to stop; sleep 1; done
@@ -70,6 +71,8 @@ RUN . /usr/local/bin/library.sh \
     && (/usr/sbin/slapd -h "ldap:/// ldaps:/// ldapi:///" -u ldap &) \
     && while ! nc -z localhost 389 > /dev/null; do echo waiting for ldap to start; sleep 1; done \
     && su -l postgres -c /usr/bin/initdb \
+    && sudo mkdir /var/run/postgresql \
+    && sudo chown postgres:postgres /var/run/postgresql \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && psql -U postgres -f /tmp/base/postgres/00-init_dbs_and_users.sql \
