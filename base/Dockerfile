@@ -63,7 +63,7 @@ RUN chown -R ldap:ldap /var/lib/ldap /etc/openldap/slapd.d \
 # Init grouper databases and grouper, needs ldap and db to be up
 COPY container_files/usr-local-bin/* /usr/local/bin/
 COPY container_files/grouper/conf /opt/grouper/grouperWebapp/WEB-INF/classes/
-COPY container_files/postgres/00-init_dbs_and_users.sql /tmp/base/postgres/00-init_dbs_and_users.sql
+COPY container_files/postgres/*.sql /tmp/base/postgres/
 
 RUN . /usr/local/bin/library.sh \
     && . /usr/local/bin/librarySetupPipe.sh \
@@ -75,7 +75,7 @@ RUN . /usr/local/bin/library.sh \
     && sudo chown postgres:postgres /var/run/postgresql \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
-    && psql -U postgres -f /tmp/base/postgres/00-init_dbs_and_users.sql \
+    && for file in /tmp/base/postgres/*.sql; do echo $file; psql -U postgres -f $file; done \
     && cd /opt/grouper/grouperWebapp/WEB-INF \
     && ./bin/gsh.sh -registry -check -runscript -noprompt \
     && pkill -HUP slapd \
