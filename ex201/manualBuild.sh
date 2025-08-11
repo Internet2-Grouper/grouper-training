@@ -1,6 +1,6 @@
 source ../buildVersion.sh
 echo "Building gte:201 version ${VERSION_TAG}"
-docker build --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:201.end-${VERSION_TAG} ex201.end \
+docker build --progress=plain --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:201.end-${VERSION_TAG} ex201.end \
 #&& docker build --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:201.1.end-${VERSION_TAG} ex201.1.end \
 #&& docker build --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:201.2.1-${VERSION_TAG} ex201.2.1 \
 #&& docker build --build-arg VERSION_TAG=${VERSION_TAG} --tag=tier/gte:201.2.end-${VERSION_TAG} ex201.2.end \

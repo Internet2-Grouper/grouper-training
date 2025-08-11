@@ -417,3 +417,18 @@ assignObjectTypeForGroup(group, "ref", "HR, IAM", "Combines the All Faculty plus
 
 /***** Schedule jobs is an upgrade task for 2.5.55 ****/
 //GrouperLoader.scheduleJobs()
+
+/***** The instrumentation daemon hangs and fails since it can't reach the collector from AWS *****/
+GrouperLoader.schedulerFactory().getScheduler().pauseJob(new JobKey("OTHER_JOB_tierInstrumentationDaemon"))
+
+
+/***** Empty the changelog temp now, to save on the first container startup; also needed for PIT so sql cache can populate ****/
+loaderRunOneJob("CHANGE_LOG_changeLogTempToChangeLog")
+
+/***** In 5.20.0, can't start up until the membership cache is created. Need to do now otherwise we are locked out! *****/
+loaderRunOneJob("CHANGE_LOG_consumer_compositeMemberships")
+loaderRunOneJob("CHANGE_LOG_changeLogTempToChangeLog")
+loaderRunOneJob("OTHER_JOB_sqlCacheFullSync")
+loaderRunOneJob("OTHER_JOB_sqlCacheHistoryFullSync")
+
+//edu.internet2.middleware.grouper.sqlCache.SqlCacheFullSyncDaemon.runNowWithoutDaemon(true)

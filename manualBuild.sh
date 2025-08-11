@@ -1,6 +1,7 @@
 source ./buildVersion.sh
 echo "Building tier/gte version ${VERSION_TAG}"
-docker build --pull --tag=tier/gte:base-${VERSION_TAG} base/
+docker build --progress=plain --pull --tag=tier/gte:base-${VERSION_TAG} base/
+#--build-arg BUILDKIT_SANDBOX_HOSTNAME=grouperbuildhost
 
 result=$?
 if [ "$result" -ne 0 ]; then
