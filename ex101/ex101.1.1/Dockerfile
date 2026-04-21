@@ -16,11 +16,7 @@ COPY container_files/ /tmp/ex101/
 
 # && setupFiles; \
 
-RUN (/usr/sbin/slapd -h "ldap:/// ldaps:/// ldapi:///" -u ldap &) \
-    && while ! nc -z localhost 389 > /dev/null; do echo waiting for ldap to start; sleep 1; done \
-    && ldapadd -x -D cn=root,dc=internet2,dc=edu -w password -f /tmp/ex101/ldap/users.ldif \
-    && pkill -HUP slapd \
-    && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
+RUN su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && psql -U hr_owner -d hr -f /tmp/ex101/postgres/hr_depts.sql \
     && psql -U hr_owner -d hr -f /tmp/ex101/postgres/hr_jobs.sql \

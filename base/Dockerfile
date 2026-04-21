@@ -56,6 +56,7 @@ RUN chown -R ldap:ldap /var/lib/ldap /etc/openldap/slapd.d \
     && ldapadd -H ldapi:/// -f /etc/openldap/schema/nis.ldif \
     && ldapadd -H ldapi:/// -f /tmp/base/ldap/memberOf.ldif \
     && ldapadd -H ldapi:/// -f /tmp/base/ldap/eduperson.ldif \
+    && ldapadd -x -D cn=root,dc=internet2,dc=edu -w password -f /tmp/base/ldap/ou-and-admin.ldif \
     && ldapadd -x -D cn=root,dc=internet2,dc=edu -w password -f /tmp/base/ldap/users.ldif \
     && pkill -HUP slapd \
     && while nc -z localhost 389 > /dev/null; do echo waiting for ldap to stop; sleep 1; done
@@ -78,7 +79,7 @@ RUN . /usr/local/bin/library.sh \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && for file in /tmp/base/postgres/*.sql; do echo $file; psql -U postgres -f $file; done \
     && cd /opt/grouper/grouperWebapp/WEB-INF \
-    && ./bin/gsh.sh -registry -check -runscript -noprompt \
+    && ./bin/gsh.sh /dev/null \
     && pkill -HUP slapd \
     && while nc -z localhost 389 > /dev/null; do echo waiting for ldap to stop; sleep 1; done \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data stop" \
