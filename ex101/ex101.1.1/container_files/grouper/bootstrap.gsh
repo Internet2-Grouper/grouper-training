@@ -432,3 +432,33 @@ loaderRunOneJob("OTHER_JOB_sqlCacheFullSync")
 loaderRunOneJob("OTHER_JOB_sqlCacheHistoryFullSync")
 
 //edu.internet2.middleware.grouper.sqlCache.SqlCacheFullSyncDaemon.runNowWithoutDaemon(true)
+
+/***** MCP access *****/
+// etc:mcp:* groups are created automatically when grouper.is.mcp = true is set.
+def mcpAccess = [
+    "mcpUsersAdminReadWrite": ["etc:sysadmingroup"],
+    "mcpUsersReadwrite": ["etc:sysadmingroup"],
+    "mcpUsersCanRunSqlReadonly": ["etc:sysadmingroup"],
+    "mcpUsersReadonly": ["basis:hr:employee:dept:10830:staff"], // HR
+]
+
+mcpAccess.each { extension, members ->
+    try {
+        Group mcpGroup = GroupFinder.findByName(gs, "etc:mcp:${extension}", false)
+        if (mcpGroup != null) {
+            members.each { memberName ->
+                try {
+                    Subject memberSubject = SubjectFinder.findByIdentifierAndSource(memberName, "g:gsa", true)
+                    mcpGroup.addMember(memberSubject, false)
+                    println "Added ${memberName} to etc:mcp:${extension}"
+                } catch (Exception e) {
+                    println "WARN: Could not add ${memberName} to etc:mcp:${extension}: " + e.message
+                }
+            }
+        } else {
+            println "WARN: etc:mcp:${extension} not found; configure grouper.is.mcp = true"
+        }
+    } catch (Exception e) {
+        println "WARN: Error processing etc:mcp:${extension}: " + e.message
+    }
+}
