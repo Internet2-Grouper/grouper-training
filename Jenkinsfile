@@ -100,22 +100,6 @@ pipeline {
                 }
             }
         }
-        stage('Tag latest for CloudFormation') {
-            steps {
-                script {
-                    if(env.BRANCH_NAME == TARGET_BRANCH) {
-                        def gitTags = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
-                        if (gitTags.tokenize('\n').contains('GROUPER_BUILD_CLOUD_FORMATION')) {
-                            echo "Commit tagged GROUPER_BUILD_CLOUD_FORMATION — retagging images as latest"
-                            sh 'docker login -u tieradmin -p $DOCKERHUBPW'
-                            EXERCISE_FOLDERS.each { exercise, folder ->
-                                sh "docker buildx imagetools create -t ${maintainer}/${imagename}:${exercise}-latest ${maintainer}/${imagename}:${exercise}-${tag}"
-                            }
-                        }
-                    }
-                }
-            }
-        }
         stage('Notify') {
             steps{
                 echo "$maintainer"
