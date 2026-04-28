@@ -35,7 +35,11 @@ pipeline {
                 script {
                     maintainer = maintain()
                     imagename = imagename()
-                    tag = env.BRANCH_NAME
+                    if(env.BRANCH_NAME == "master") {
+                       tag = "latest"
+                    } else {
+                       tag = env.BRANCH_NAME
+                    }
 
                     if(!imagename){
                         echo "You must define an imagename in common.bash"
@@ -61,18 +65,6 @@ pipeline {
                      sh "rm -f ./debug"
                      handleError(message)
                    }
-                }
-            }
-        }
-        // TEMPORARY: debug tag detection
-        stage('Debug Tags') {
-            steps {
-                script {
-                    def gitTags = sh(script: 'git tag --points-at HEAD', returnStdout: true).trim()
-                    echo "Tags on current commit: '${gitTags}'"
-                    if (!gitTags.tokenize('\n').contains('GROUPER_BUILD_CLOUD_FORMATION')) {
-                        error("TEMPORARY ABORT: GROUPER_BUILD_CLOUD_FORMATION tag not found on this commit. Tags found: '${gitTags}'")
-                    }
                 }
             }
         }
