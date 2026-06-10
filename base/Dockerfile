@@ -2,7 +2,7 @@ FROM tier/shib-idp:4.3.1_20230818 as idp
 # latest 3.x is tier/shib-idp:3.4.7_20200702
 
 # Grouper version for the entire GTE
-FROM i2incommon/grouper:4.8.0
+FROM i2incommon/grouper:4.23.0
 
 # Disable docker HEALTHCHECK inherited from tier/shib-sp
 HEALTHCHECK NONE
