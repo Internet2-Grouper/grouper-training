@@ -1,7 +1,6 @@
-# Can't use idp v5 yet; there is a logging library conflict with Grouper
+# Can't use idp v5 yet; it requires Tomcat 10 which uses jakarta-servlet, while Grouper is Tomcat 9 and javax-servlet
 FROM i2incommon/shib-idp:4.3.3_20240715_rocky8_multiarch AS idp
-
-#FROM i2incommon/grouper:4.10.2 as grouper4
+#FROM i2incommon/shib-idp:5.2.3_20260727_rocky10_multiarch AS idp
 
 # Grouper version for the entire GTE
 FROM i2incommon/grouper:7.1.0
@@ -132,10 +131,12 @@ RUN openssl req -new -nodes -newkey rsa:2048 -subj "/commonName=localhost.locald
 
 
 
-# install Go app for MailHog
-RUN dnf install -y golang \
-    && go install github.com/mailhog/MailHog@v1.1.0-beta1
+## install Go app for MailHog
+#RUN dnf install -y golang \
+#    && go install github.com/mailhog/MailHog@v1.1.0-beta1
 
+RUN mkdir /var/lib/mailpit \
+    && INSTALL_PATH=/opt/mailpit/bin sh < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
 
 
 
