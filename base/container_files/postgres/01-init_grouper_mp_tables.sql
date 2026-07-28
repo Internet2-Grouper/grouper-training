@@ -1,4 +1,4 @@
-/* https://spaces.at.internet2.edu/pages/viewpage.action?spaceKey=Grouper&title=Grouper+MidPoint+provisioner */
+/* https://docs.grouper.internet2.edu/wiki/spaces/Grouper/pages/28555467/Grouper+MidPoint+provisioner */
 
 \c grouper grouper
 
