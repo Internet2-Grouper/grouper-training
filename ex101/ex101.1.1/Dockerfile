@@ -1,11 +1,7 @@
 ARG VERSION_TAG
 FROM tier/gte:base-$VERSION_TAG
 
-LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
-      Vendor="TIER" \
-      ImageType="Grouper Training" \
-      ImageName=$imagename \
-      ImageOS=centos7
+LABEL ImageName="Grouper Training 101.1.1"
 
 ENV USERTOKEN=gte-101.1.1
 

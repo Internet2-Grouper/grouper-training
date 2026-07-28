@@ -3,7 +3,7 @@ FROM i2incommon/shib-idp:4.3.3_20240715_rocky8_multiarch AS idp
 #FROM i2incommon/shib-idp:5.2.3_20260727_rocky10_multiarch AS idp
 
 # Grouper version for the entire GTE
-FROM i2incommon/grouper:7.1.0
+FROM i2incommon/grouper:7.3.2
 
 # Disable docker HEALTHCHECK inherited from tier/shib-sp
 HEALTHCHECK NONE
@@ -156,17 +156,20 @@ COPY container_files/var-www-html/ /var/www/html/
 #RUN chmod +rx /var/www/html/app/index.py \
 #    && rm -f /tmp/loghttpd /tmp/logpipe /tmp/logshibd /tmp/logsuperd /tmp/logtomcat /tmp/pg_logfile 
 
+## Get Apache logging into pipe
+RUN sed -i 's/TransferLog logs\/ssl_access_log/TransferLog \/tmp\/tomcat_access_log/g' /etc/httpd/conf.d/ssl.conf
 
 # Recovered from 4.x container
+# Note: unable to set GROUPER_TOMCAT_LOG_ACCESS=true because tomcat user can't write to /dev/stdout (the v6 valve target)
 ENV GROUPER_USE_PIPES=true \
     GROUPER_LOG_TO_PIPE=true \
     GROUPER_RUN_APACHE=true \
     GROUPER_RUN_SHIB_SP=true \
     GROUPER_SHIB_LOG_USE_PIPE=true \
-    GROUPER_TOMCAT_LOG_ACCESS=true \
     GROUPER_TOMCAT_AJP_PORT=8009 \
     GROUPER_TOMCAT_HTTPS_PORT=-1 \
     GROUPER_WS_GROUPER_AUTH=true
+
 
 # Workaround for 5.7.0 issue, GRP-5246: Tomcat rewrite valve should be opt-in or have a way to opt out
 RUN touch /opt/tomcat/conf/Catalina/localhost/rewrite.config
