@@ -12,7 +12,7 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="Internet2" \
       ImageType="Grouper" \
       ImageName="Grouper Training" \
-      Version="202604" \
+      Version="latest" \
       ImageOS=rocky9
 
 ENV ENV=training \
