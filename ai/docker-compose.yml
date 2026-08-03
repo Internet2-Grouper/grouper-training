@@ -1,0 +1,33 @@
+#version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:0.32.5
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./ollama/.ollama:/root/.ollama
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "8080:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - NVIDIA_VISIBLE_DEVICES=all
+      - OPENAI_API_KEY=supersecret
+    volumes:
+      - ./open-webui/data:/app/backend/data
+    depends_on:
+      - ollama
+    runtime: nvidia
+
+  grouper:
+    image: tier/gte:101.1.1-202604
+    ports:
+      - "443:443"
+    #environment:
+    #  - GROUPERSYSTEM_QUICKSTART_PASS=pass

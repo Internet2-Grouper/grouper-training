@@ -1,31 +1,33 @@
 
 /** Builds images for the Grouper Training Env
- *  Each class has a set of images. Each class's image sets are independent, but within 
+ *  Each class has a set of images. Each class's image sets are independent, but within
  *  a class each image builds upon the prior exercise. Therefore all images are built
- *  first and then push to the repo. Order of the build is important, but ordering of the 
+ *  first and then push to the repo. Order of the build is important, but ordering of the
  *  image pushes are not. If an image is missing the extra layers get pushed, then the
  *  missing layers only get tagged when they are pushed.
 **/
 
 
-/** Each class has a set of modules with a set of steps. 
- *  For examples, 101.1.1, 101.1.2, 101.1.3, 101.2.1, 101.2.2, etc.
- *  Each step is an associated docker image.
- *  exceriseSets has the class name and an array of the number of steps for module.     
+/** Each class is an associated docker image.
+ *  EXERCISE_FOLDERS has the image name and corresponding build folder
 **/
-exceriseSets = [
-//    '101' : [3, 2],
-    '201' : [1, 1, 1, 1, 1],
-//    '301' : [2, 2, 5, 6], manually built with a single image
-    '401' : [1, 1, 1, 1]
+
+TARGET_BRANCH = '202604'
+
+EXERCISE_FOLDERS = [
+    "base":       "base",
+    "101.1.1":    "ex101/ex101.1.1",
+    //"201.end":    "ex201/ex201.end",
+    //"401.end":    "ex401/ex401.end",
 ]
 
 pipeline {
-    agent any
-    environment { 
+    agent { node { label 'docker-multi-arch' } }
+    environment {
         maintainer = "t"
         imagename = 'g'
         tag = 'l'
+        DOCKERHUBPW=credentials('tieradmin-dockerhub-pw')
     }
     stages {
         stage('Setting build context') {
@@ -49,9 +51,9 @@ pipeline {
                       sh 'rm -rf ../bin/*'
                       sh 'mv ./bin/* ../bin/.'
                     }
-                }  
+                }
              }
-        }    
+        }
         stage('Clean') {
             steps {
                 script {
@@ -65,44 +67,36 @@ pipeline {
                    }
                 }
             }
-        } 
-        stage('Build Base') {
-            steps {
-                script {
-                    docker.withRegistry('https://registry.hub.docker.com/',   "dockerhub-${maintainer}") {
-                        def baseImg = docker.build("${maintainer}/${imagename}:base-${tag}", "--no-cache --pull base")
-                        baseImg.push("base-${tag}")
-                    }
-                }
-            }
         }
-        stage('Build exceriseSets') {
+        stage('Build exerciseSets') {
             steps {
                 script {
-                    docker.withRegistry('https://registry.hub.docker.com/',   "dockerhub-${maintainer}") {
-                        def tagSet = generateTagSet()
-                        def builds = build(tagSet)
 
-                        if(env.BRANCH_NAME == "201911") {
+                        if(env.BRANCH_NAME == TARGET_BRANCH) {
                             //builds.each{ k, v -> echo ("push ${k}") } //for local testing
-                            builds.each{ k, v -> v.push(k) }
-							
-	                        def build = docker.build("${maintainer}/${imagename}:101.1.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex101/ex101.1.1")
-	                        build.push("101.1.1-${tag}")
+                            // builds.each{ k, v -> v.push(k) } <- not used anymore
 
-	                        build = docker.build("${maintainer}/${imagename}:211.1.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex211/ex211.1.1")
-	                        build.push("211.1.1-${tag}")
-
-	                        build = docker.build("${maintainer}/${imagename}:301.4.1-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ex301/ex301.4.1")
-	                        build.push("301.4.1-${tag}")
-						
-	                        build = docker.build("${maintainer}/${imagename}:full_demo-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} full-demo")
-	                        build.push("full_demo-${tag}")
-
+                            // the following command needs to be run first on a new node, but not after that
+                            // sh 'docker buildx create --use --name multiarch --append'
+                            EXERCISE_FOLDERS.each { exercise, folder ->
+                                // old non multi-arch way
+                                // def build = docker.build("${maintainer}/${imagename}:${exercise}-${tag}", "--no-cache --pull --build-arg VERSION_TAG=${tag} ${folder}")
+                                // build.push("${exercise}-${tag}")
+                             
+                                // switch to buildx, which is not supported by the jenkins docker plugin
+                                sh 'docker buildx inspect --bootstrap'
+                                sh 'docker buildx ls'
+                                sh 'docker login -u tieradmin -p $DOCKERHUBPW'
+                                sh 'docker buildx inspect --bootstrap'
+                                sh 'docker buildx ls'
+                                sh "docker buildx build --platform linux/amd64 -t ${imagename} --build-arg VERSION_TAG=${tag} --load ${folder}"
+                                sh "docker buildx build --platform linux/arm64 -t ${imagename}:arm64 --build-arg VERSION_TAG=${tag} --load ${folder}"
+                                echo "Pushing image ${maintainer}/${imagename}:${exercise}-${tag} to dockerhub..."
+                                sh "docker buildx build --push --platform linux/arm64,linux/amd64 -t ${maintainer}/${imagename}:${exercise}-${tag} --build-arg VERSION_TAG=${tag} ${folder}"
+                            }
                         } else {
-                            echo 'not building images, since the SCM branch is not 201911'
+                            echo "not building images, since the SCM branch is not ${TARGET_BRANCH}"
                         }
-                    }
                 }
             }
         }
@@ -113,8 +107,8 @@ pipeline {
             }
         }
     }
-    post { 
-        always { 
+    post {
+        always {
             echo 'Done Building.'
         }
         failure {
@@ -133,34 +127,6 @@ def maintain() {
 def imagename() {
   def matcher = readFile('common.bash') =~ 'imagename="(.+)"'
   matcher ? matcher[0][1] : null
-}
-
-def generateTagSet() {
-    def tagSet = []
-
-    exceriseSets.each{ course, stepCountPerExercise -> 
-        stepCountPerExercise.eachWithIndex {stepCount, exIndex ->
-            for (int step = 0; step < stepCount; step++) {
-                tagSet.add("${course}.${exIndex+1}.${step+1}")
-            }
-    
-            tagSet.add("${course}.${exIndex+1}.end")
-        }
-    }
-
-    tagSet
-}
-
-def build(tagSet) {
-    def builds = [:]
-
-    for (String tags : tagSet) {
-        def baseImg = docker.build("${maintainer}/${imagename}:${tags}-${tag}", "--no-cache --build-arg VERSION_TAG=${tag} ex${tags.tokenize('.')[0]}/ex${tags}")
-        echo "built ${tags}-${tag}; adding to the push queue"
-        builds.put("${tags}-${tag}", baseImg);
-    }
-
-    builds
 }
 
 def handleError(String message){

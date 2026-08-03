@@ -5,3 +5,5 @@ tmp
 .vscode/settings.json
 .DS_Store
 _build
+/.project
+temp

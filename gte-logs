@@ -1,0 +1,9 @@
+#! /bin/bash
+  
+if [ ! -z "$1" ]
+  then
+    echo "Do not pass in an argument: $1"
+fi
+label=$( docker ps -a | grep 'tier/gte' | awk '{print $1}' )
+
+docker logs -f "$label"

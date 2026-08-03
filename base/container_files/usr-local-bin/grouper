@@ -1,12 +1,24 @@
 #!/bin/bash
 
+
 . /usr/local/bin/library.sh
 
-prepDaemon
-prepUI
-prepWS
+. /usr/local/bin/librarySetupPipe.sh \
+    && setupPipe_httpdLog \
+    && setupPipe_logging \
+    && setupPipe_shibdLog \
+    && setupPipe_supervisordLog \
+    && setupPipe_tomcatLog \
+    && setupPipe_tomcatLog \
+    && setupPipe_tomcatAccessLog
 
-export LD_LIBRARY_PATH=/opt/shibboleth/lib64:$LD_LIBRARY_PATH
+prep_conf
+
+prep_ui
+prep_daemon
+prep_ws
+prep_finish
+setupFiles
 
 exec /usr/bin/supervisord -c /opt/tier-support/supervisord-training.conf
 

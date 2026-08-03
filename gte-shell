@@ -1,9 +1,9 @@
 #! /bin/bash
   
-if [ -z "$1" ]
+if [ ! -z "$1" ]
   then
-    docker ps --format "{{.Names}} {{.Image}} {{.Status}}"
-        exit 0
+    echo "Do not pass in an argument: $1"
 fi
+label=$( docker ps -a | grep 'tier/gte' | awk '{print $1}' )
 
-docker exec -it "$1" /bin/bash 2> /dev/null
+docker exec -it "$label" /bin/bash 2> /dev/null

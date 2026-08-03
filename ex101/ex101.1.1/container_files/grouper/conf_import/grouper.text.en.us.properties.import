@@ -1,0 +1,7 @@
+# Used in membership filters
+customCompositeAllFacStaff = Entities who are current faculty or staff
+customCompositeMinusFacStaff = Entities who are not faculty or staff
+customCompositeMinusActive = Entities who are not active at the institution
+
+md_entitlementValue_eduPersonEntitlement_label = Entitlement String
+md_entitlementValue_eduPersonEntitlement_description = Static string value to use as the entitlement. Will use the group name if not set
