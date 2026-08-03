@@ -2,7 +2,7 @@
 
 services:
   ollama:
-    image: ollama/ollama:0.12.1
+    image: ollama/ollama:0.32.5
     ports:
       - "11434:11434"
     volumes:
@@ -26,31 +26,8 @@ services:
     runtime: nvidia
 
   grouper:
-    image: tier/gte:101.1.1-202511
+    image: tier/gte:101.1.1-202604
     ports:
       - "443:443"
-    environment:
-      - GROUPERSYSTEM_QUICKSTART_PASS=pass
-  grouper-mcp:
-    build: ./grouper-mcp
-    ports:
-      - "3000:3000"  # HTTP/SSE web service port
-    environment:
-      - GROUPER_BASE_URL=http://grouper/grouper-ws/servicesRest/json/v4_0_000
-      ### Required: Basic authentication credentials
-      - GROUPER_USERNAME=GrouperSystem
-      - GROUPER_PASSWORD=pass
-      ### Optional: Act as different subject (for administrative operations)
-      #- GROUPER_ACT_AS_SUBJECT_ID=your_admin_subject_id
-      #- GROUPER_ACT_AS_SUBJECT_SOURCE_ID=your_subject_source
-      #- GROUPER_ACT_AS_SUBJECT_IDENTIFIER=your_admin_identifier
-      #- GROUPER_LOG_DIR=/custom/log/directory
-      - GROUPER_DEBUG=true
-      ### HTTP/SSE web service configuration
-      ### Optional: Read-only mode
-      #- READ_ONLY=true
-      ## For openai server
-      #- API_KEY=supersecret
-    volumes:
-      - ./grouper-mcp/logs/:/home/mcp/.grouper-mcp/logs/
-
+    #environment:
+    #  - GROUPERSYSTEM_QUICKSTART_PASS=pass
