@@ -130,14 +130,8 @@ RUN openssl req -new -nodes -newkey rsa:2048 -subj "/commonName=localhost.locald
 #    && rm -f /run/httpd/httpd.pid
 
 
-
-## install Go app for MailHog
-#RUN dnf install -y golang \
-#    && go install github.com/mailhog/MailHog@v1.1.0-beta1
-
 RUN mkdir /var/lib/mailpit \
     && INSTALL_PATH=/opt/mailpit/bin sh < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
-
 
 
 # Copy general support files
@@ -176,8 +170,8 @@ RUN touch /opt/tomcat/conf/Catalina/localhost/rewrite.config
 
 
 # note 5005 is for remote Java debugging
-# 1025 is MailHog SMTP server
-# 8025 is MailHog HTTP server
+# 1025 is mail catcher SMTP server (direct access)
+# 8025 is mail catcher HTTP server (direct access)
 
 EXPOSE 389 636 5432 443 8080 8443 5005 1025 8025
 
