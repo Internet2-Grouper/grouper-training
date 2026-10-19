@@ -3,7 +3,7 @@ FROM i2incommon/shib-idp:4.3.3_20240715_rocky8_multiarch AS idp
 #FROM i2incommon/shib-idp:5.2.3_20260727_rocky10_multiarch AS idp
 
 # Grouper version for the entire GTE
-FROM i2incommon/grouper:7.3.2
+FROM i2incommon/grouper:7.9.0
 
 # Disable docker HEALTHCHECK inherited from tier/shib-sp
 HEALTHCHECK NONE
@@ -12,7 +12,7 @@ LABEL author="tier-packaging@internet2.edu <tier-packaging@internet2.edu>" \
       Vendor="Internet2" \
       ImageType="Grouper" \
       ImageName="Grouper Training" \
-      Version="202604" \
+      Version="202610" \
       ImageOS=rocky9
 
 ENV ENV=training \
