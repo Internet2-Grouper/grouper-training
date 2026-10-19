@@ -26,7 +26,7 @@ services:
     runtime: nvidia
 
   grouper:
-    image: tier/gte:101.1.1-202604
+    image: tier/gte:101.1.1-202610
     ports:
       - "443:443"
     #environment:
