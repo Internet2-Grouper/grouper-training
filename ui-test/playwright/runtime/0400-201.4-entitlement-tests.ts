@@ -22,7 +22,7 @@ test.describe.serial('accessPolicyGroups', () => {
   test('201.4-entitlementPolicyGroups', async ({ page }) => {
     /* navigate to the app folder */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' app' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
 
     /* run the application template */
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
@@ -34,10 +34,10 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* run the policy template */
-    await expect(page.getByRole('link', { name: ' wiki' })).toBeVisible();
-    await page.getByRole('link', { name: ' wiki' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki$/ })).toBeVisible();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Run template' }).click();
     await page.getByLabel('Template to run').selectOption('policyGroup');
@@ -49,17 +49,17 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* Add all students to allow */
-    await expect(page.getByRole('link', { name: ' wiki_user_allow' })).toBeVisible();
-    await page.getByRole('link', { name: ' wiki_user_allow' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('ref:student:students');
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki_user_allow$/ })).toBeVisible();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki_user_allow$/ }).click();
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('ref:student:students');
     await page.getByText('ref:student:students').click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('Success: entity was added to')).toBeVisible();
 
     /* Are there 3 members of the deny group? */
     await page.getByRole('link', { name: 'policy' }).click();
-    await page.getByRole('link', { name: ' wiki_user_deny' }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki_user_deny$/ }).click();
     await expect(page.locator('#groupMembershipSummaryCellId')).toContainText('3 members');
 
     /* test external system */
@@ -80,11 +80,11 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* Set provisioning on group */
-    await page.getByRole('treeitem', { name: ' app' }).click();
-    await page.getByRole('link', { name: ' wiki' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
-    await page.getByRole('link', { name: ' wiki_user', exact: true }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*wiki_user$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Provisioning', exact: true }).click();
     await page.getByRole('row', { name: 'Show more options eduPersonEntitlement No No No No' }).getByLabel('Show more options').click();
@@ -98,9 +98,9 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('row', { name: 'eduPersonEntitlement Ldap 0 0' }).getByLabel('Show provisioner').click();
     await page.getByRole('link', { name: 'Daemon - full' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Enable job' }).click();
+    await page.getByText('Enable job', { exact: true }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now', { exact: true }).click();
     /* the job runs asynchronously; refresh the log until it completes */
     await expect(async () => {
       await page.getByRole('button', { name: 'Apply filter' }).click();

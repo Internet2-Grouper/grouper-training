@@ -23,13 +23,13 @@ test.describe.serial('vpnLegacyGroups', () => {
 
     /* Create legacy group and import */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' test' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Create new folder' }).click();
-    await page.getByRole('textbox', { name: 'Folder name:' }).fill('vpn');
+    await page.getByRole('textbox', { name: 'Folder name' }).fill('vpn');
     await page.getByRole('button', { name: 'Save' }).click();
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('vpn_legacy');
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('vpn_legacy');
     await page.getByRole('button', { name: 'Save' }).click();
 
     /* Create loader */
@@ -59,20 +59,20 @@ test.describe.serial('vpnLegacyGroups', () => {
 
     /* schedule and run job */
     await page.getByText('Loader actions').click();
-    await page.getByRole('link', { name: 'Run loader process to sync' }).click();
+    await page.getByText('Run loader process to sync').click();
     await expect(page.getByText('Error scheduling group to run')).toBeVisible();
 
     await page.getByText('Loader actions').click();
-    await page.getByRole('link', { name: 'Schedule loader process' }).click();
+    await page.getByText('Schedule loader process').click();
     await expect(page.getByText('Success: the loader process')).toBeVisible();
 
     await page.getByText('Loader actions').click();
-    await page.getByRole('link', { name: 'Run loader process to sync' }).click();
+    await page.getByText('Run loader process to sync').click();
     await page.getByText('Loader actions').click();
 
     /* Sleep then check status */
     await page.waitForTimeout(5000);
-    await page.getByRole('link', { name: 'View loader logs' }).click();
+    await page.getByText('View loader logs').click();
     await expect(page.getByRole('cell', { name: 'Success' })).toBeVisible();
     await expect(page.getByText('This group is managed by loader group vpn_legacy. It was last fully loaded on')).toBeVisible();
     await expect(page.locator('#grouperMainContentDivId')).toContainText('Summary is: total: 1088');
@@ -81,21 +81,21 @@ test.describe.serial('vpnLegacyGroups', () => {
   test('401.1-VPN access control - vpn legacy facstaff', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
     /* create legacy facstaff  */
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('vpn_facstaff');
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('vpn_facstaff');
     await page.getByRole('button', { name: 'Save' }).click();
 
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Edit composite' }).click();
     await page.getByText('Yes').click();
-    await page.getByRole('combobox', { name: 'First factor group:' }).fill('ref:role:all_facstaff');
+    await page.getByRole('combobox', { name: 'First factor group' }).fill('ref:role:all_facstaff');
     await page.getByRole('option', { name: 'ref:role:All Faculty/Staff' }).click();
-    await page.getByLabel('Operation:').selectOption('intersection');
-    await page.getByRole('combobox', { name: 'Second factor group:' }).fill('test:vpn:vpn_legacy');
+    await page.getByLabel('Operation').selectOption('intersection');
+    await page.getByRole('combobox', { name: 'Second factor group' }).fill('test:vpn:vpn_legacy');
     await page.getByRole('option', { name: 'test:vpn:vpn_legacy', exact: true }).click();
-    await page.getByRole('link', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save' }).or(page.getByRole('link', { name: 'Save' })).click();
 
     await page.getByRole('tab', { name: 'Members' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 1015');
@@ -104,21 +104,21 @@ test.describe.serial('vpnLegacyGroups', () => {
   test('401.1-VPN access control - vpn legacy exceptions', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
     /* create legacy exceptions  */
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('vpn_legacy_exceptions');
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('vpn_legacy_exceptions');
     await page.getByRole('button', { name: 'Save' }).click();
 
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Edit composite' }).click();
     await page.getByText('Yes').click();
-    await page.getByRole('combobox', { name: 'First factor group:' }).fill('test:vpn:vpn_legacy');
+    await page.getByRole('combobox', { name: 'First factor group' }).fill('test:vpn:vpn_legacy');
     await page.getByRole('option', { name: 'test:vpn:vpn_legacy', exact: true }).click();
-    await page.getByLabel('Operation:').selectOption('complement');
-    await page.getByRole('combobox', { name: 'Second factor group:' }).fill('ref:role:all_facstaff');
+    await page.getByLabel('Operation').selectOption('complement');
+    await page.getByRole('combobox', { name: 'Second factor group' }).fill('ref:role:all_facstaff');
     await page.getByRole('option', { name: 'ref:role:All Faculty/Staff' }).click();
-    await page.getByRole('link', { name: 'Save' }).click();
+    await page.getByRole('button', { name: 'Save' }).or(page.getByRole('link', { name: 'Save' })).click();
 
     await page.getByRole('tab', { name: 'Members' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 73');
@@ -126,46 +126,46 @@ test.describe.serial('vpnLegacyGroups', () => {
 
   test('401.1-VPN access control - vpn legacy advanced filter', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' vpn_legacy', exact: true }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_legacy$/ }).click();
     await page.getByRole('tab', { name: 'Members' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 1088');
     await page.getByRole('button', { name: 'Advanced' }).click();
-    await page.getByLabel('Group filter:').selectOption('0');
+    await page.getByLabel('Group filter').selectOption('0');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 1015');
-    await page.getByLabel('Group filter:').selectOption('1');
+    await page.getByLabel('Group filter').selectOption('1');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 73');
   });
 
   test('401.1-VPN access control - vpn legacy export', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' vpn_legacy', exact: true }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_legacy$/ }).click();
     await page.getByRole('tab', { name: 'Members' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 1088');
     await page.getByRole('button', { name: 'Advanced' }).click();
-    await page.getByLabel('Group filter:').selectOption('0');
+    await page.getByLabel('Group filter').selectOption('0');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 1015');
-    await page.getByLabel('Group filter:').selectOption('1');
+    await page.getByLabel('Group filter').selectOption('1');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await expect(page.locator('#groupFilterResultsId')).toContainText('Showing 1-50 of 73');
   });
 
   test('401.1-VPN access control - vpn legacy report', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' vpn_legacy_exceptions' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_legacy_exceptions$/ }).click();
     await page.getByRole('tab', { name: 'Privileges' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
+    await page.getByRole('button', { name: 'Add members' }).click();
 
     /* add networking READ */
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('Networking Staff');
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('Networking Staff');
     await expect(page.getByText('basis:Human Resources:Employee:Department:Networking (10906):Networking staff')).toBeVisible();
     await page.getByRole('option', { name: /Department:Networking \(10906\):Networking staff$/ }).click();
     await page.getByRole('checkbox', { name: 'READ', exact: true }).check();
@@ -175,8 +175,8 @@ test.describe.serial('vpnLegacyGroups', () => {
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Export members' }).click();
     await page.getByRole('radio', { name: 'All member data' }).check();
-    await page.getByRole('link', { name: 'Export' }).click();
-    await page.getByRole('link', { name: 'Return to group' }).click();
+    await page.getByText('Download now').click();
+    await page.getByText('Return to group').click();
 
     /* Report */
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
@@ -203,7 +203,7 @@ test.describe.serial('vpnLegacyGroups', () => {
     /* run job */
     await expect(page.getByRole('cell', { name: 'Show more options' }).getByLabel('Show more options')).toBeVisible();
     await page.getByRole('cell', { name: 'Show more options' }).getByLabel('Show more options').click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now', { exact: true }).click();
     await page.getByRole('cell', { name: 'Show more options' }).getByLabel('Show more options').click();
     await page.getByRole('cell', { name: 'Daemon logs' }).getByLabel('Show more options').press('Escape');
     await page.getByRole('link', { name: 'vpnLegacyExceptions' }).click();

@@ -58,9 +58,9 @@ test('301.2-Diagnostics', async ({ page }) => {
   await page.getByRole('link', { name: 'JEXL script tester' }).click();
   await expect(page.getByText('User must be in etc:')).toBeVisible();
   await page.locator('#root li').filter({ hasText: 'etc' }).locator('i').first().click();
-  await page.getByRole('treeitem', { name: '  jexlScriptTestingGroup' }).click();
-  await page.getByRole('button', { name: '+ Add members' }).click();
-  await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('banderson');
+  await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*jexlScriptTestingGroup$/ }).click();
+  await page.getByRole('button', { name: 'Add members' }).click();
+  await page.getByRole('combobox', { name: 'Member name or ID' }).fill('banderson');
   await page.getByText('Bob Anderson (banderson)').click();
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 

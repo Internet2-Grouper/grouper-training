@@ -22,7 +22,7 @@ test.describe.serial('vpnApplication', () => {
   test('401.2-VPN access control - create policy', async ({ page }) => {
     /* navigate to the app folder */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' app' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
 
     /* run the application template */
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
@@ -33,10 +33,10 @@ test.describe.serial('vpnApplication', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* run the policy template */
-    await expect(page.getByRole('link', { name: ' vpn' })).toBeVisible();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ })).toBeVisible();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Run template' }).click();
     await page.getByLabel('Template to run').selectOption('policyGroup');
@@ -45,10 +45,10 @@ test.describe.serial('vpnApplication', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* Add facstaff to allow */
-    await expect(page.getByRole('link', { name: ' vpn_authorized_allow' })).toBeVisible();
-    await page.getByRole('link', { name: ' vpn_authorized_allow' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('All Faculty/Staff');
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_authorized_allow$/ })).toBeVisible();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_authorized_allow$/ }).click();
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('All Faculty/Staff');
     await page.getByRole('option', { name: /ref:role:All Faculty\/Staff/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('Success: entity was added to')).toBeVisible();
@@ -100,11 +100,11 @@ test.describe.serial('vpnApplication', () => {
 
   test('401.2-VPN access control - set group provisioning', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' app' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
-    await page.getByRole('link', { name: ' vpn_authorized', exact: true }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_authorized$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Provisioning', exact: true }).click();
     await page.getByRole('row', { name: 'groupOfNames2' }).getByLabel('Show more options').click();
@@ -114,11 +114,11 @@ test.describe.serial('vpnApplication', () => {
   test('401.2-VPN access control - run provisioner full sync', async ({ page }) => {
     /* the policy group is populated by the changelog daemon; an empty groupOfNames is rejected by ldap */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' app' }).click();
-    await page.getByRole('link', { name: ' vpn' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
-    await page.getByRole('link', { name: ' vpn_authorized', exact: true }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*vpn_authorized$/ }).click();
     await expect(async () => {
       await page.reload();
       await expect(page.locator('#groupMembershipSummaryCellId')).toContainText(/[1-9][\d,]* members/, { timeout: 2000 });
@@ -129,10 +129,10 @@ test.describe.serial('vpnApplication', () => {
     await page.getByRole('row', { name: 'groupOfNames2 Ldap 0 0 0 Show' }).getByLabel('Show provisioner').click();
     await page.getByRole('link', { name: 'Daemon - full' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Enable job' }).click();
+    await page.getByText('Enable job', { exact: true }).click();
     await expect(page.getByText('Success: Daemon job enabled')).toBeVisible();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now', { exact: true }).click();
     /* the job runs asynchronously; refresh the log until it completes */
     await expect(async () => {
       await page.getByRole('button', { name: 'Apply filter' }).click();

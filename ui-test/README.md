@@ -17,7 +17,7 @@ ui-test/
       package.json        # build-time: installed into the image via `npm install`
     runtime/
       playwright.config.ts  # bind-mounted at runtime, editable without a rebuild
-      0001-jumpPage-tests.ts ... 0900-*-tests.ts   # run in filename order
+      0001-jumpPage-tests.ts ... 1100-*-tests.ts   # run in filename order
 ```
 
 `files/` holds what the image needs at *build* time. `runtime/` holds what the tests

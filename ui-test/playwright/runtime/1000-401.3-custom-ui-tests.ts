@@ -82,21 +82,21 @@ test.describe.serial('vpnCustomUi', () => {
     await page.goto('https://localhost:8443/grouper/');
 
     /* create folder */
-    await page.getByRole('treeitem', { name: ' ref' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*ref$/ }).click();
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Create new folder' }).click();
-    await page.getByRole('textbox', { name: 'Folder name:' }).fill('Certifications');
+    await page.getByRole('textbox', { name: 'Folder name' }).fill('Certifications');
     await page.getByLabel('Edit the ID').check();
-    await page.getByRole('textbox', { name: 'Folder ID:' }).fill('certs');
-    await page.getByRole('textbox', { name: 'Description:' }).fill('Groups of users with specific acknowledgements, certifications, training completions, etc.');
+    await page.getByRole('textbox', { name: 'Folder ID' }).fill('certs');
+    await page.getByRole('textbox', { name: 'Description' }).fill('Groups of users with specific acknowledgements, certifications, training completions, etc.');
     await page.getByRole('button', { name: 'Save' }).click();
 
     /* create group */
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('Network Acceptable Use Policy (AUP) acknowledged');
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('Network Acceptable Use Policy (AUP) acknowledged');
     await page.getByLabel('Edit the ID').check();
-    await page.getByRole('textbox', { name: 'Group ID:' }).fill('network_aup_acknowledged');
-    await page.getByRole('textbox', { name: 'Description:' }).fill('Users who have attested they have read and accepted the AUP document at http://example.edu/aup');
+    await page.getByRole('textbox', { name: 'Group ID' }).fill('network_aup_acknowledged');
+    await page.getByRole('textbox', { name: 'Description' }).fill('Users who have attested they have read and accepted the AUP document at http://example.edu/aup');
     await page.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText('Users who have attested they have read and accepted the AUP document')).toBeVisible();
 
@@ -111,8 +111,8 @@ test.describe.serial('vpnCustomUi', () => {
 
     /* grant OPTIN to EveryEntity */
     await page.getByRole('tab', { name: 'Privileges' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('EveryEntity');
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('EveryEntity');
     await page.getByRole('option', { name: /EveryEntity/ }).first().click();
     await page.getByLabel('Custom privileges').check();
     await page.getByLabel('OPTIN').check();
@@ -122,7 +122,7 @@ test.describe.serial('vpnCustomUi', () => {
 
   test('401.3-VPN access control - create expiration rules', async ({ page }) => {
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' ref' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*ref$/ }).click();
     await page.getByRole('link', { name: /Certifications/ }).click();
     await page.getByRole('link', { name: /Network Acceptable Use Policy/ }).first().click();
 
@@ -160,7 +160,7 @@ test.describe.serial('vpnCustomUi', () => {
     await page.getByText('Copy/paste configuration entries').click();
     await page.locator('#configFileSelect').selectOption('grouper.properties');
     await page.locator('#configInputCopyPasteId').fill(customUiConfig);
-    await page.getByRole('link', { name: 'Submit' }).click();
+    await page.getByRole('button', { name: 'Submit' }).or(page.getByRole('link', { name: 'Submit' })).click();
     await expect(page.getByText('Success: 56 properties uploaded to grouper.properties.')).toBeVisible({ timeout: 30_000 });
 
     /* review the imported config; the config cache can take a bit to refresh */
@@ -205,33 +205,38 @@ test.describe.serial('vpnCustomUi', () => {
   });
 
   test('401.3-VPN access control - simulate expiration in 2 days', async ({ page }) => {
-    /* the lesson does this in GSH; the UI equivalent is adding the member with an end date */
+    /* the lesson does this in GSH; the UI equivalent is adding the member, then editing its end date */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' ref' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*ref$/ }).click();
     await page.getByRole('link', { name: /Certifications/ }).click();
     await page.getByRole('link', { name: /Network Acceptable Use Policy/ }).first().click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('jsmith');
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('jsmith');
     await page.getByRole('option', { name: /\(jsmith\)/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('Success: entity was added to')).toBeVisible();
 
-    /* the add-disabled-date rule has set the end date a year out; shorten it to 2 days, as the GSH script does */
+    /*
+     * KNOWN ISSUE: the add-disabled-date rule fires again on this save and resets the end date to 365 days,
+     * so no reminder email is sent and 'check reminder email' fails. Suspected Grouper bug; left failing.
+     */
     await page.getByRole('tab', { name: 'Members' }).click();
     await page.getByRole('row', { name: /Joel Smith/ }).locator('a[href*="editMembership"]').first().evaluate(e => (e as HTMLElement).click());
     const end = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16); /* the form expects UTC */
     await page.locator('#member-end-date').fill(end);
-    await page.getByRole('link', { name: 'Save' }).click();
-    await expect(page.getByText('Success')).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Success: membership is saved')).toBeVisible();
+  });
 
-    /* run the rules daemon */
+  test('401.3-VPN access control - run rules daemon', async ({ page }) => {
+    await page.goto('https://localhost:8443/grouper/');
     await page.locator('#leftMenuMiscellaneousLink').click();
     await page.getByRole('link', { name: 'Daemon jobs' }).click();
-    await page.getByRole('textbox', { name: 'Filter for:' }).fill('OTHER_JOB_rules');
+    await page.getByRole('textbox', { name: 'Filter for' }).fill('OTHER_JOB_rules');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await page.getByRole('link', { name: 'OTHER_JOB_rules' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now').click();
   });
 
   test('401.3-VPN access control - check reminder email', async ({ page }) => {
@@ -239,6 +244,6 @@ test.describe.serial('vpnCustomUi', () => {
     await expect(async () => {
       await page.reload();
       await expect(page.getByRole('link', { name: /Please re-acknowledge the Networking Acceptable Use Policy/ }).first()).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 60_000 });
+    }).toPass({ timeout: 10_000 });
   });
 });

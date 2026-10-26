@@ -31,21 +31,21 @@ test.describe.serial('notifications', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* create emailAddressAdmins */
-    await page.getByRole('treeitem', { name: ' test' }).click();
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('emailAddressAdmins');
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*test$/ }).click();
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('emailAddressAdmins');
     await page.getByRole('button', { name: 'Save' }).click();
 
     /* add member to emailAddressAdmins */
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('dgilmore');
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('dgilmore');
     await page.getByRole('option', { name: /Dawn Gilmore \(dgilmore\)/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await expect(page.getByText('Success: entity was added to')).toBeVisible();
 
     /* create testNotifications */
-    await page.getByRole('button', { name: '+ Create new group' }).click();
-    await page.getByRole('textbox', { name: 'Group name:' }).fill('testNotifications');
+    await page.locator('.left-column').getByRole('button', { name: 'Create new group' }).click();
+    await page.getByRole('textbox', { name: 'Group name' }).fill('testNotifications');
     await page.getByRole('button', { name: 'Save' }).click();
 
     /* add rule */
@@ -60,20 +60,20 @@ test.describe.serial('notifications', () => {
     await page.getByRole('button', { name: 'Save' }).click();
 
     /* add member */
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('dbrown');
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('dbrown');
     await expect(page.getByText('Douglas Brown (dbrown)').first()).toBeVisible();
-    await page.getByRole('option', { name: ' Douglas Brown (dbrown)' }).click();
+    await page.getByRole('option', { name: /^[\uE000-\uF8FF]?\s*Douglas Brown \(dbrown\)/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
     /* run the rules daemon */
     await page.locator('#leftMenuMiscellaneousLink').click();
     await page.getByRole('link', { name: 'Daemon jobs' }).click();
-    await page.getByRole('textbox', { name: 'Filter for:' }).fill('CHANGE_LOG_consumer_grouperRules');
+    await page.getByRole('textbox', { name: 'Filter for' }).fill('CHANGE_LOG_consumer_grouperRules');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await page.getByRole('link', { name: 'CHANGE_LOG_consumer_grouperRules' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now', { exact: true }).click();
 
     /* check the email */
     await page.goto('https://localhost:8443/mail/');
@@ -105,18 +105,18 @@ test.describe.serial('notifications', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
 
     /* run job */
-    await page.getByRole('textbox', { name: 'Filter for:' }).fill('OTHER_JOB_testDailyEmail');
+    await page.getByRole('textbox', { name: 'Filter for' }).fill('OTHER_JOB_testDailyEmail');
     await page.getByRole('button', { name: 'Apply filter' }).click();
     await page.getByRole('link', { name: 'OTHER_JOB_testDailyEmail' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByRole('link', { name: 'Run job now' }).click();
+    await page.getByText('Run job now', { exact: true }).click();
 
     /* check email */
     await page.goto('https://localhost:8443/mail/');
     await expect(async () => {
       await page.reload();
       await expect(page.getByRole('link', { name: 'People who need training'})).toBeVisible({ timeout: 2000 });
-    }).toPass({ timeout: 60_000 });
+    }).toPass({ timeout: 10_000 });
 
     /* hard to get the right element in the actual email, weird mailpit DOM */
   });

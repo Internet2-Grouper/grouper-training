@@ -22,7 +22,7 @@ test.describe.serial('accessPolicyGroups', () => {
   test('201.2-accessPolicyGroups', async ({ page }) => {
     /* navigate to the app folder */
     await page.goto('https://localhost:8443/grouper/');
-    await page.getByRole('treeitem', { name: ' app' }).click();
+    await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*app$/ }).click();
 
     /* run the application template */
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
@@ -35,9 +35,9 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.getByRole('link', { name: 'GitLab' })).toBeVisible();
-    await page.getByRole('link', { name: ' GitLab' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
 
     /* run the policy template */
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
@@ -49,21 +49,21 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('textbox', { name: 'Description' }).fill('Overall access policy for the ITS GitLab version control system');
     await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('button', { name: 'Submit' }).click();
-    await expect(page.getByRole('link', { name: ' GitLab Access_allow' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab Access_allow$/ })).toBeVisible();
 
     /* add all fac/staff and Research Computing to allow group */
-    await page.getByRole('link', { name: ' GitLab Access_allow' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('ref:role:all_facstaff');
-    await page.getByRole('option', { name: ' ref:role:All Faculty/Staff' }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab Access_allow$/ }).click();
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('ref:role:all_facstaff');
+    await page.getByRole('option', { name: /^[\uE000-\uF8FF]?\s*ref:role:All Faculty\/Staff/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('basis:hr:employee:dept:10901:affiliate');
-    await page.getByRole('option', { name: ' basis:Human Resources:Employee:Department:Research Computing (10901):Research Computing affiliate' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('basis:hr:employee:dept:10901:affiliate');
+    await page.getByRole('option', { name: /^[\uE000-\uF8FF]?\s*basis:Human Resources:Employee:Department:Research Computing \(10901\):Research Computing affiliate/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
     /* go back to the policy group */
     await page.getByRole('link', { name: 'policy', exact: true }).click();
-    await page.getByRole('link', { name: ' GitLab Access', exact: true }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab Access$/ }).click();
     await page.getByRole('tab', { name: 'Members' }).click();
 
     /* check specific member; sleep to wait for the changelog to populate the group */
@@ -77,20 +77,20 @@ test.describe.serial('accessPolicyGroups', () => {
 
     /* Add Infrastructure staff to updaters */
     await page.getByRole('link', { name: 'GitLab', exact: true }).click();
-    await page.getByRole('link', { name: ' security' }).click();
-    await page.getByRole('link', { name: ' GitLab Updaters' }).click();
-    await page.getByRole('button', { name: '+ Add members' }).click();
-    await page.getByRole('combobox', { name: 'Member name or ID:' }).fill('basis:hr:employee:dept:10903:staff');
-    await page.getByRole('option', { name: ' basis:Human Resources:Employee:Department:Infrastructure (10903):Infrastructure staff' }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*security$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab Updaters$/ }).click();
+    await page.getByRole('button', { name: 'Add members' }).click();
+    await page.getByRole('combobox', { name: 'Member name or ID' }).fill('basis:hr:employee:dept:10903:staff');
+    await page.getByRole('option', { name: /^[\uE000-\uF8FF]?\s*basis:Human Resources:Employee:Department:Infrastructure \(10903\):Infrastructure staff/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
 
     /* navigate to allow group to check access */
     await page.getByRole('link', { name: 'GitLab' }).click();
-    await page.getByRole('link', { name: ' service' }).click();
-    await page.getByRole('link', { name: ' policy' }).click();
-    await page.getByRole('link', { name: ' GitLab Access_allow' }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*service$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*policy$/ }).click();
+    await page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*GitLab Access_allow$/ }).click();
     await page.getByRole('tab', { name: 'Privileges' }).click();
-    await expect(page.getByRole('link', { name: ' Ashley Castillo' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^[\uE000-\uF8FF]?\s*Ashley Castillo$/ })).toBeVisible();
   });
 
 });
