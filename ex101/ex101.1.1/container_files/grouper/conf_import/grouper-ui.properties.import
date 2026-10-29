@@ -6,4 +6,4 @@ grouperUi.configurationEditor.sourceIpAddresses = 0.0.0.0/0
 
 # If logout should redirect to an external URL, put that URL here
 # ${valueType: "string"}
-grouperUi.logout.redirectToUrl = /Shibboleth.sso/Logout
+grouperUi.logout.redirectToUrl = /Shibboleth.sso/Logout?return=/idp/profile/Logout

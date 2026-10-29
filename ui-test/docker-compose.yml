@@ -1,0 +1,29 @@
+#version: '3.8'
+
+services:
+
+  grouper:
+    image: tier/gte:101.1.1-202610
+    ports:
+      - "8443:443"
+    environment:
+      - GROUPER_MCP=true
+    healthcheck:
+      test: ["CMD", "curl", "-kf", "https://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+
+  playwright:
+    build: ./playwright
+    network_mode: "host"
+    depends_on:
+      grouper:
+        condition: service_healthy
+    volumes:
+      - ./playwright/runtime:/tests/runtime
+    working_dir: /tests/runtime
+
+# dc up -d
+# dc exec playwright npx playwright test

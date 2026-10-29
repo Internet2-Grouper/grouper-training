@@ -105,8 +105,12 @@ RUN chown -R tomcat /opt/shibboleth-idp/ \
 
 
 # From I2 Shib-SP, generate Apache cert
-RUN openssl req -new -nodes -newkey rsa:2048 -subj "/commonName=localhost.localdomain" -batch -keyout /etc/pki/tls/private/localhost.key -out localhost.csr \
-    && openssl x509 -req -days 1825 -in localhost.csr -signkey /etc/pki/tls/private/localhost.key -out /etc/pki/tls/certs/localhost.crt
+# Self-signed for localhost with a subjectAltName: browsers and other clients (e.g. MCP clients) only
+# match the hostname against the SAN and ignore the CN, so without it the cert is invalid for every
+# hostname and cannot be trusted at all (GRP-7239)
+RUN openssl req -x509 -nodes -newkey rsa:2048 -days 1825 -subj "/CN=localhost" \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" -batch \
+    -keyout /etc/pki/tls/private/localhost.key -out /etc/pki/tls/certs/localhost.crt
 
 
  # Needed for phpldapadmin CGI

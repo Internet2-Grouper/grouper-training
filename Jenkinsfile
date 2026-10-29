@@ -30,7 +30,20 @@ pipeline {
         DOCKERHUBPW=credentials('tieradmin-dockerhub-pw')
     }
     stages {
+        stage('Check for CI skip') {
+            steps {
+                script {
+                    def commitMessage = sh(script: 'git log -1 --pretty=%B', returnStdout: true).trim()
+                    if (commitMessage.contains('[ci skip]') || commitMessage.contains('[skip ci]')) {
+                        echo "Commit message contains [ci skip] or [skip ci]; skipping build and deploy"
+                        env.SKIP_CI = 'true'
+                        currentBuild.description = 'Skipped (ci skip)'
+                    }
+                }
+            }
+        }
         stage('Setting build context') {
+            when { expression { env.SKIP_CI != 'true' } }
             steps {
                 script {
                     maintainer = maintain()
@@ -55,6 +68,7 @@ pipeline {
              }
         }
         stage('Clean') {
+            when { expression { env.SKIP_CI != 'true' } }
             steps {
                 script {
                    try{
@@ -69,6 +83,7 @@ pipeline {
             }
         }
         stage('Build exerciseSets') {
+            when { expression { env.SKIP_CI != 'true' } }
             steps {
                 script {
 
@@ -101,6 +116,7 @@ pipeline {
             }
         }
         stage('Notify') {
+            when { expression { env.SKIP_CI != 'true' } }
             steps{
                 echo "$maintainer"
                 slackSend color: 'good', message: "${maintainer}/${imagename} version ${tag} pushed to DockerHub"
