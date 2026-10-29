@@ -8,7 +8,9 @@ security group: gte-training
 tag env training
 
 
-user data script from https://github.internet2.edu/docker/grouper_training/raw/202610/internal/userdata.sh
+user data script from the current deployment branch, e.g. https://github.internet2.edu/docker/grouper_training/raw/202611/internal/userdata.sh
+(paste into the launch template; it reads the branch to deploy from internal/deploy-branch.txt on master,
+ so to promote a vetted branch just commit that file to master - no launch template change needed)
 
 ssh -i gte-training-master.pem ec2-user@3.136.154.33
 

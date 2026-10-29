@@ -1,8 +1,8 @@
 #!/bin/bash
 
-export GROUPER_GTE_BRANCH=GROUPER_BUILD_CLOUD_FORMATION
-#export GROUPER_GTE_DOCKER_BRANCH=GROUPER_BUILD_CLOUD_FORMATION
-export GROUPER_GTE_DOCKER_BRANCH=202610
+# GROUPER_GTE_BRANCH is set by userdata.sh from internal/deploy-branch.txt on master
+export GROUPER_GTE_BRANCH="${GROUPER_GTE_BRANCH:?}"
+export GROUPER_GTE_DOCKER_BRANCH="$GROUPER_GTE_BRANCH"
 
 echo "$GROUPER_GTE_BRANCH" > /root/grouperGteBranch.txt
 chmod a+r /root/grouperGteBranch.txt
