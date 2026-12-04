@@ -3,7 +3,7 @@
 services:
 
   grouper:
-    image: tier/gte:101.1.1-202611
+    image: tier/gte:101.1.1-202611b
     ports:
       - "8443:443"
     environment:

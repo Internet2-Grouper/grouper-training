@@ -1,14 +1,14 @@
 # Build the Grouper Training Environment (GTE) images for one training branch and push
 # them to Docker Hub.
 #
-# This replaces the Jenkinsfile.  Each training has its own branch (202610, 202611, ...)
+# This replaces the Jenkinsfile.  Each training has its own branch (202610, 202611b, ...)
 # with its own copy of this workflow.  To build:
 #
 #   Actions -> "Build training images" -> Run workflow -> pick the training branch
 #
 # GitHub runs the copy of this file that is on the branch you pick.  The branch name is the
-# image tag suffix: branch 202611 -> <maintainer>/<imagename>:base-202611 and
-# <maintainer>/<imagename>:101.1.1-202611 (maintainer and imagename come from common.bash,
+# image tag suffix: branch 202611b -> <maintainer>/<imagename>:base-202611b and
+# <maintainer>/<imagename>:101.1.1-202611b (maintainer and imagename come from common.bash,
 # e.g. tier/gte).  The Grouper version is the FROM line in base/Dockerfile.
 #
 # Unlike Jenkins, a push does NOT start a build; it only runs when someone clicks Run workflow.
@@ -17,7 +17,8 @@
 #   DOCKERHUB_USER      Docker Hub account that can push the images (Jenkins used tieradmin)
 #   DOCKERHUB_TOKEN     Docker Hub access token for that account
 #                       (Jenkins credential "tieradmin-dockerhub-pw")
-#   SLACK_WEBHOOK_URL   optional; Slack incoming webhook to announce the push, like Jenkins did
+#   SLACK_API_TOKEN     org secret; Slack bot token used to post the start/result message
+#   (org variable SLACK_CHANNEL picks the channel, default #trusted-access-platform-build-log)
 
 name: Build training images
 
@@ -52,13 +53,31 @@ jobs:
     # arm64 is built under QEMU emulation, which is slow
     timeout-minutes: 240
     steps:
+      # Slack: post a "started" message now; the last steps update the same message with the
+      # result.  Uses the org secret SLACK_API_TOKEN (bot token with chat:write, bot invited to
+      # the channel) and the org variable SLACK_CHANNEL.  Slack problems never fail the build.
+      - name: Record start time
+        id: clock
+        run: echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
+      - name: Slack (start)
+        id: slack_start
+        uses: slackapi/slack-github-action@v4
+        continue-on-error: true
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_API_TOKEN }}
+          payload: |
+            channel: "${{ vars.SLACK_CHANNEL || '#trusted-access-platform-build-log' }}"
+            text: ":hourglass_flowing_sand: *${{ github.event.repository.name }}* `${{ github.ref_name }}` started by ${{ github.actor }} (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run ${{ github.run_number }}>)"
+
       # The branch name is the tag suffix; master is not a training branch
       - name: Check branch
         env:
           BRANCH: ${{ github.ref_name }}
         run: |
           if [ "$BRANCH" = "master" ] || [ "$BRANCH" = "main" ]; then
-            echo "::error::pick a training branch (e.g. 202611) in the Run workflow dropdown, not $BRANCH"
+            echo "::error::pick a training branch (e.g. 202611b) in the Run workflow dropdown, not $BRANCH"
             exit 1
           fi
           echo "Building training branch $BRANCH"
@@ -130,16 +149,54 @@ jobs:
             echo "- $REPO:$exercise-$TAG" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$EXERCISES"
 
-      # Jenkins posted to Slack after a push; skipped when SLACK_WEBHOOK_URL is not set
-      - name: Notify Slack
+      # Slack: replace the "started" message with the result (runs even if the build failed)
+      - name: Compose Slack result
+        id: slack_msg
+        if: always()
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
-          REPO: ${{ steps.image.outputs.repo }}
-          TAG: ${{ github.ref_name }}
+          STATUS: ${{ job.status }}
+          STARTED_AT: ${{ steps.clock.outputs.started_at }}
+          DETAIL: "${{ steps.image.outputs.repo }} pushed to DockerHub (tags: base-${{ github.ref_name }} 101.1.1-${{ github.ref_name }})"
         run: |
-          if [ -z "$SLACK_WEBHOOK_URL" ]; then
-            echo "SLACK_WEBHOOK_URL not set, skipping"
-            exit 0
+          case "$STATUS" in
+            success)   icon=':white_check_mark:' ;;
+            cancelled) icon=':no_entry_sign:' ;;
+            *)         icon=':x:' ;;
+          esac
+          elapsed=""
+          if [ -n "$STARTED_AT" ]; then
+            secs=$(( $(date +%s) - STARTED_AT ))
+            elapsed=$(printf '  :stopwatch: %dm %ds' $((secs / 60)) $((secs % 60)))
           fi
-          curl -sS --fail -X POST -H 'Content-type: application/json' \
-            --data "{\"text\": \"$REPO version $TAG pushed to DockerHub\"}" "$SLACK_WEBHOOK_URL"
+          {
+            echo "text<<EOF"
+            if [ "$STATUS" = success ] && [ -n "$DETAIL" ]; then
+              echo "$icon $DETAIL (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run ${{ github.run_number }}>)$elapsed"
+            else
+              echo "$icon *${{ github.event.repository.name }}* \`${{ github.ref_name }}\` $STATUS (<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|run ${{ github.run_number }}>)$elapsed"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Slack (result)
+        if: always() && steps.slack_start.outputs.ts != ''
+        uses: slackapi/slack-github-action@v4
+        continue-on-error: true
+        with:
+          method: chat.update
+          token: ${{ secrets.SLACK_API_TOKEN }}
+          payload: |
+            channel: "${{ steps.slack_start.outputs.channel_id }}"
+            ts: "${{ steps.slack_start.outputs.ts }}"
+            text: ${{ toJSON(steps.slack_msg.outputs.text) }}
+
+      - name: Slack (result, no start message to update)
+        if: always() && steps.slack_start.outputs.ts == ''
+        uses: slackapi/slack-github-action@v4
+        continue-on-error: true
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_API_TOKEN }}
+          payload: |
+            channel: "${{ vars.SLACK_CHANNEL || '#trusted-access-platform-build-log' }}"
+            text: ${{ toJSON(steps.slack_msg.outputs.text) }}
