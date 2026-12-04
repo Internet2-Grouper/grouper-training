@@ -63,11 +63,11 @@ echo >> /home/student/.bashrc
 echo 'export PATH=/home/student:$PATH' >> /home/student/.bashrc
 echo >> /home/student/.bashrc
 
-wget "https://github.internet2.edu/docker/grouper_training/raw/$GROUPER_GTE_BRANCH/gte"
-wget "https://github.internet2.edu/docker/grouper_training/raw/$GROUPER_GTE_BRANCH/gte-gsh"
-wget "https://github.internet2.edu/docker/grouper_training/raw/$GROUPER_GTE_BRANCH/gte-logs"
-wget "https://github.internet2.edu/docker/grouper_training/raw/$GROUPER_GTE_BRANCH/gte-shell"
-wget "https://github.internet2.edu/docker/grouper_training/raw/$GROUPER_GTE_BRANCH/README.md"
+wget "https://raw.githubusercontent.com/Internet2-Grouper/grouper-training/$GROUPER_GTE_BRANCH/gte"
+wget "https://raw.githubusercontent.com/Internet2-Grouper/grouper-training/$GROUPER_GTE_BRANCH/gte-gsh"
+wget "https://raw.githubusercontent.com/Internet2-Grouper/grouper-training/$GROUPER_GTE_BRANCH/gte-logs"
+wget "https://raw.githubusercontent.com/Internet2-Grouper/grouper-training/$GROUPER_GTE_BRANCH/gte-shell"
+wget "https://raw.githubusercontent.com/Internet2-Grouper/grouper-training/$GROUPER_GTE_BRANCH/README.md"
 
 chown student.student /home/student/*
 

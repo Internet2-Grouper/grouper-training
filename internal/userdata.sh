@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # The vetted branch to deploy is named in internal/deploy-branch.txt on master
-BASE="https://github.internet2.edu/docker/grouper_training/raw"
+BASE="https://raw.githubusercontent.com/Internet2-Grouper/grouper-training"
 
 yum -y install wget
 BRANCH=$(curl -fsS "$BASE/master/internal/deploy-branch.txt" | tr -d '[:space:]')

@@ -1,0 +1,145 @@
+# Build the Grouper Training Environment (GTE) images for one training branch and push
+# them to Docker Hub.
+#
+# This replaces the Jenkinsfile.  Each training has its own branch (202610, 202611, ...)
+# with its own copy of this workflow.  To build:
+#
+#   Actions -> "Build training images" -> Run workflow -> pick the training branch
+#
+# GitHub runs the copy of this file that is on the branch you pick.  The branch name is the
+# image tag suffix: branch 202611 -> <maintainer>/<imagename>:base-202611 and
+# <maintainer>/<imagename>:101.1.1-202611 (maintainer and imagename come from common.bash,
+# e.g. tier/gte).  The Grouper version is the FROM line in base/Dockerfile.
+#
+# Unlike Jenkins, a push does NOT start a build; it only runs when someone clicks Run workflow.
+#
+# Repo secrets (Settings -> Secrets and variables -> Actions):
+#   DOCKERHUB_USER      Docker Hub account that can push the images (Jenkins used tieradmin)
+#   DOCKERHUB_TOKEN     Docker Hub access token for that account
+#                       (Jenkins credential "tieradmin-dockerhub-pw")
+#   SLACK_WEBHOOK_URL   optional; Slack incoming webhook to announce the push, like Jenkins did
+
+name: Build training images
+
+on:
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: "Replace the images if this branch's tags are already on Docker Hub"
+        required: false
+        type: boolean
+        default: false
+
+# Never build the same branch twice at once
+concurrency:
+  group: training-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Same list and ORDER as EXERCISE_FOLDERS in the old Jenkinsfile: "<image name>=<folder>".
+  # Order matters: each exercise image is FROM the previous one (101.1.1 is FROM base-<tag>),
+  # so an image must be pushed before the next one builds.
+  EXERCISES: |
+    base=base
+    101.1.1=ex101/ex101.1.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # arm64 is built under QEMU emulation, which is slow
+    timeout-minutes: 240
+    steps:
+      # The branch name is the tag suffix; master is not a training branch
+      - name: Check branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ "$BRANCH" = "master" ] || [ "$BRANCH" = "main" ]; then
+            echo "::error::pick a training branch (e.g. 202611) in the Run workflow dropdown, not $BRANCH"
+            exit 1
+          fi
+          echo "Building training branch $BRANCH"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Same lookup as the Jenkinsfile maintain() / imagename() functions
+      - name: Read image name from common.bash
+        id: image
+        run: |
+          maintainer=$(sed -n 's/^maintainer="\(.*\)"/\1/p' common.bash | tail -1)
+          imagename=$(sed -n 's/^imagename="\(.*\)"/\1/p' common.bash | tail -1)
+          if [ -z "$maintainer" ] || [ -z "$imagename" ]; then
+            echo "::error::common.bash must define maintainer=\"...\" and imagename=\"...\""
+            exit 1
+          fi
+          echo "repo=$maintainer/$imagename" >> "$GITHUB_OUTPUT"
+          echo "Image repo: $maintainer/$imagename  Grouper: $(grep -m1 '^FROM i2incommon/grouper' base/Dockerfile)"
+
+      - name: Set up QEMU (for arm64)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Docker tags can be overwritten silently; make that a deliberate choice
+      - name: Check the tags are not already published
+        if: ${{ !inputs.overwrite }}
+        env:
+          REPO: ${{ steps.image.outputs.repo }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          found=0
+          while IFS='=' read -r exercise folder; do
+            [ -z "$exercise" ] && continue
+            if docker buildx imagetools inspect "$REPO:$exercise-$TAG" > /dev/null 2>&1; then
+              echo "::error::$REPO:$exercise-$TAG is already on Docker Hub"
+              found=1
+            fi
+          done <<< "$EXERCISES"
+          if [ $found = 1 ]; then
+            echo "::error::re-run with overwrite checked to replace them"
+            exit 1
+          fi
+
+      # Build and push each image in order, amd64 + arm64 as one multi-arch tag (like Jenkins).
+      # Pushing before the next build is what lets 101.1.1 pull FROM base-<tag>.
+      - name: Build and push images (linux/amd64, linux/arm64)
+        env:
+          REPO: ${{ steps.image.outputs.repo }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "### Pushed" >> "$GITHUB_STEP_SUMMARY"
+          while IFS='=' read -r exercise folder; do
+            [ -z "$exercise" ] && continue
+            echo "::group::$REPO:$exercise-$TAG from $folder"
+            docker buildx build --push --pull --no-cache \
+              --platform linux/amd64,linux/arm64 \
+              --build-arg VERSION_TAG="$TAG" \
+              -t "$REPO:$exercise-$TAG" "$folder"
+            echo "::endgroup::"
+            echo "- $REPO:$exercise-$TAG" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$EXERCISES"
+
+      # Jenkins posted to Slack after a push; skipped when SLACK_WEBHOOK_URL is not set
+      - name: Notify Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          REPO: ${{ steps.image.outputs.repo }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "SLACK_WEBHOOK_URL not set, skipping"
+            exit 0
+          fi
+          curl -sS --fail -X POST -H 'Content-type: application/json' \
+            --data "{\"text\": \"$REPO version $TAG pushed to DockerHub\"}" "$SLACK_WEBHOOK_URL"
