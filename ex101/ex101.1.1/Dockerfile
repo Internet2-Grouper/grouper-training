@@ -24,6 +24,9 @@ RUN su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && cd /opt/grouper/grouperWebapp/WEB-INF \
     && rsync -avzpl libUiAndDaemon/* lib/
 
+# runuser, not sudo: the build already runs as root, and sudo fails its PAM account check under the
+# GitHub Actions buildx builder ("PAM account management error").  runuser keeps PATH like
+# sudo --preserve-env=PATH did.
 RUN . /usr/local/bin/library.sh \
     && . /usr/local/bin/librarySetupPipe.sh \
     && setupPipe_logging \
@@ -33,7 +36,7 @@ RUN . /usr/local/bin/library.sh \
     && while ! nc -z localhost 389 > /dev/null; do echo waiting for ldap to start; sleep 1; done \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
-    && sudo --preserve-env=PATH -u tomcat ./bin/gsh.sh /tmp/ex101/grouper/bootstrap.gsh \
+    && runuser -u tomcat -- ./bin/gsh.sh /tmp/ex101/grouper/bootstrap.gsh \
     && pkill -HUP slapd \
     && while nc -z localhost 389 > /dev/null; do echo waiting for ldap to stop; sleep 1; done \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data stop" \

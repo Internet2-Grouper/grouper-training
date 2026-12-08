@@ -87,8 +87,8 @@ RUN . /usr/local/bin/library.sh \
     && (/usr/sbin/slapd -h "ldap:/// ldaps:/// ldapi:///" -u ldap &) \
     && while ! nc -z localhost 389 > /dev/null; do echo waiting for ldap to start; sleep 1; done \
     && su -l postgres -c /usr/bin/initdb \
-    && sudo mkdir /var/run/postgresql \
-    && sudo chown postgres:postgres /var/run/postgresql \
+    && mkdir -p /var/run/postgresql \
+    && chown postgres:postgres /var/run/postgresql \
     && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && for file in /tmp/base/postgres/*.sql; do echo $file; psql -U postgres -f $file; done \
