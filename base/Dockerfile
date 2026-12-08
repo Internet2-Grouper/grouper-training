@@ -26,12 +26,27 @@ COPY container_files/repos/shibboleth.repo /etc/yum.repos.d/security:shibboleth.
 # Add postgres (list available versions with `dnf module list postgresql`)
 #    Ref: https://www.baeldung.com/ops/postgresql-docker-setup
 #    Ref: https://www.digitalocean.com/community/tutorials/how-to-install-and-use-postgresql-on-rocky-linux-8
-RUN dnf install -y nano jq xmlstarlet nc openldap-clients httpd mod_ssl https://archive.fedoraproject.org/pub/archive/epel/9.3/Everything/x86_64/Packages/p/phpldapadmin-1.2.6.6-1.el9.noarch.rpm \
+#
+# OpenLDAP server (slapd): RHEL 9 does not ship openldap-servers, and Rocky dropped it from the Plus
+# repo after 9.6 (the 202611b build failed with "No match for argument: openldap-servers").  Install
+# the last Rocky build from the 9.6 vault.  openldap-servers requires the exact same openldap version,
+# so openldap is downgraded and openldap-clients and openldap-compat (needed by shibboleth for
+# libldap_r-2.4) installed at that version too, then all four are versionlocked so a later dnf install
+# does not pull openldap forward and break slapd.
+# uname -m is x86_64 or aarch64, matching the vault directory names, so this works for both platforms.
+RUN ARCH=$(uname -m) \
+    && VAULT="https://dl.rockylinux.org/vault/rocky/9.6" \
+    && LDAPVER="2.6.8-4.el9.0.1.$ARCH" \
+    && dnf downgrade -y "$VAULT/BaseOS/$ARCH/os/Packages/o/openldap-$LDAPVER.rpm" \
+    && dnf install -y "$VAULT/BaseOS/$ARCH/os/Packages/o/openldap-clients-$LDAPVER.rpm" \
+                      "$VAULT/BaseOS/$ARCH/os/Packages/o/openldap-compat-$LDAPVER.rpm" \
+                      "$VAULT/plus/$ARCH/os/Packages/o/openldap-servers-$LDAPVER.rpm" \
+    && dnf install -y 'dnf-command(versionlock)' \
+    && dnf versionlock add openldap openldap-clients openldap-compat openldap-servers
+
+RUN dnf install -y nano jq xmlstarlet nc httpd mod_ssl https://archive.fedoraproject.org/pub/archive/epel/9.3/Everything/x86_64/Packages/p/phpldapadmin-1.2.6.6-1.el9.noarch.rpm \
     && dnf module -y enable postgresql:15 \
     && dnf install -y postgresql-server postgresql-contrib \
-    && dnf install -y 'dnf-command(config-manager)' \
-    && dnf config-manager --set-enabled plus \
-    && dnf install -y openldap-servers \
     && dnf install -y --setopt=tsflags=nodocs epel-release \
     && dnf install -y supervisor \
     && dnf install -y shibboleth-3.4.1
