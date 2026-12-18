@@ -12,7 +12,11 @@ COPY container_files/ /tmp/ex101/
 
 # && setupFiles; \
 
-RUN su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
+# Postgres is started during the build with a smaller shared_buffers and huge_pages off (command-line
+# overrides only; postgresql.conf and the runtime settings are unchanged).  With the full 512MB it would
+# not start in the GitHub Actions arm64 build, which runs under QEMU emulation.  If it still fails to
+# start, the postgres logs are printed so the build log shows why.
+RUN { su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile -o '-c shared_buffers=128MB -c huge_pages=off' start" || { cat /tmp/pg_logfile /var/lib/pgsql/data/log/*.log; exit 1; }; } \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && psql -U hr_owner -d hr -f /tmp/ex101/postgres/hr_depts.sql \
     && psql -U hr_owner -d hr -f /tmp/ex101/postgres/hr_jobs.sql \
@@ -34,7 +38,7 @@ RUN . /usr/local/bin/library.sh \
     && prep_conf && prep_finish \
     && (/usr/sbin/slapd -h "ldap:/// ldaps:/// ldapi:///" -u ldap &) \
     && while ! nc -z localhost 389 > /dev/null; do echo waiting for ldap to start; sleep 1; done \
-    && su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile start" \
+    && { su -l postgres -c "pg_ctl -D /var/lib/pgsql/data -l /tmp/pg_logfile -o '-c shared_buffers=128MB -c huge_pages=off' start" || { cat /tmp/pg_logfile /var/lib/pgsql/data/log/*.log; exit 1; }; } \
     && while ! nc -z localhost 5432 > /dev/null; do echo waiting for postgres to start; sleep 3; done \
     && runuser -u tomcat -- ./bin/gsh.sh /tmp/ex101/grouper/bootstrap.gsh \
     && pkill -HUP slapd \
