@@ -138,14 +138,34 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           echo "### Pushed" >> "$GITHUB_STEP_SUMMARY"
+          # Build ONE platform at a time, then join them into the multi-arch tag.  The images start
+          # postgres (5432) and slapd (389) inside RUN steps, and buildx RUN steps share the builder's
+          # network, so building amd64 and arm64 in parallel made the second one fail with
+          # "Address already in use".
+          # Each platform is pushed by digest (no tag of its own, so Docker Hub only shows the final
+          # tag); imagetools then writes the multi-arch tag that points at the two digests.
           while IFS='=' read -r exercise folder; do
             [ -z "$exercise" ] && continue
-            echo "::group::$REPO:$exercise-$TAG from $folder"
-            docker buildx build --push --pull --no-cache \
-              --platform linux/amd64,linux/arm64 \
-              --build-arg VERSION_TAG="$TAG" \
-              -t "$REPO:$exercise-$TAG" "$folder"
-            echo "::endgroup::"
+            digests=()
+            for arch in amd64 arm64; do
+              echo "::group::$REPO:$exercise-$TAG ($arch) from $folder"
+              docker buildx build --pull --no-cache --provenance=false \
+                --platform "linux/$arch" \
+                --build-arg VERSION_TAG="$TAG" \
+                --output "type=image,name=$REPO,push-by-digest=true,name-canonical=true,push=true" \
+                --metadata-file "$RUNNER_TEMP/meta-$arch.json" \
+                "$folder"
+              digest=$(jq -r '."containerimage.digest"' "$RUNNER_TEMP/meta-$arch.json")
+              if [ -z "$digest" ] || [ "$digest" = "null" ]; then
+                echo "::error::no image digest for $exercise ($arch)"
+                exit 1
+              fi
+              echo "$exercise ($arch): $REPO@$digest"
+              digests+=("$REPO@$digest")
+              echo "::endgroup::"
+            done
+            # The next exercise is FROM this tag, so it must exist before the loop continues
+            docker buildx imagetools create -t "$REPO:$exercise-$TAG" "${digests[@]}"
             echo "- $REPO:$exercise-$TAG" >> "$GITHUB_STEP_SUMMARY"
           done <<< "$EXERCISES"
 
