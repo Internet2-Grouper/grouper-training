@@ -77,7 +77,11 @@ test.describe.serial('notifications', () => {
 
     /* check the email */
     await page.goto('https://localhost:8443/mail/');
-    await expect(page.getByRole('link', { name: 'Person was added to group test:testNotifications'})).toBeVisible();
+    /* the change log daemon sends it, which can take a minute or two */
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByRole('link', { name: 'Person was added to group test:testNotifications'})).toBeVisible({ timeout: 5000 });
+    }).toPass({ timeout: 120_000 });
   });
 
 

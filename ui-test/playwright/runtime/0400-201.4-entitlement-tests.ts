@@ -88,7 +88,7 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('button', { name: 'Show more actions for this' }).click();
     await page.getByRole('link', { name: 'Provisioning', exact: true }).click();
     await page.getByRole('row', { name: 'Show more options eduPersonEntitlement No No No No' }).getByLabel('Show more options').click();
-    await page.getByRole('link', { name: 'Provision to' }).click();
+    await page.getByRole('button', { name: 'Provision to' }).click();
     await page.getByRole('textbox', { name: 'Entitlement String' }).fill('http://sp.example.org/wiki');
     await page.getByRole('button', { name: 'Save' }).click();
 
@@ -99,8 +99,13 @@ test.describe.serial('accessPolicyGroups', () => {
     await page.getByRole('link', { name: 'Daemon - full' }).click();
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
     await page.getByText('Enable job', { exact: true }).click();
+    await expect(page.getByText('Success: Daemon job enabled')).toBeVisible();
+    /* enabling can start the job right away, and "Run job now" is not in the menu while it is running */
     await page.getByRole('button', { name: 'Show more actions for this job' }).click();
-    await page.getByText('Run job now', { exact: true }).click();
+    await expect(page.getByText('Edit daemon', { exact: true })).toBeVisible();
+    if (await page.getByText('Run job now', { exact: true }).isVisible()) {
+      await page.getByText('Run job now', { exact: true }).click();
+    }
     /* the job runs asynchronously; refresh the log until it completes */
     await expect(async () => {
       await page.getByRole('button', { name: 'Apply filter' }).click();

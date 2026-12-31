@@ -2,6 +2,28 @@ import { test, expect } from '@playwright/test';
 import path from 'path';
 
 test('301.2-Diagnostics', async ({ page }) => {
+  /* Grouper v7.10+ hides the status details by default. Turn them on in the UI, as the lesson does */
+  await page.goto('https://localhost:8443/grouper/');
+  await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Username' }).fill('banderson');
+  await page.getByRole('textbox', { name: 'Password' }).fill('password');
+  await page.getByRole('button', { name: 'Login' }).click();
+  await page.locator('#leftMenuMiscellaneousLink').click();
+  await page.getByRole('link', { name: 'Configure', exact: true }).click();
+  await page.getByRole('link', { name: 'Configuration files' }).click();
+  await page.getByLabel('Config file').selectOption('GROUPER_PROPERTIES');
+  await expect(page.getByRole('heading', { name: 'grouper.properties' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Enter text to filter' }).fill('ws.diagnostic.sendDetailsOutsideSourceIpAddresses');
+  await page.getByRole('button', { name: 'Apply filter' }).click();
+  const configRows = page.locator('tr[id^="row_"]');
+  await expect(configRows).toHaveCount(1);
+  await configRows.getByRole('button').first().click();
+  await configRows.getByText('Edit', { exact: true }).click();
+  await page.locator('#valueId').fill('true');
+  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByText("grouper.properties property 'ws.diagnostic.sendDetailsOutsideSourceIpAddresses'").first()).toBeVisible();
+  await page.context().clearCookies(); /* log out, the UI health check below tests the login */
+
   /* WS health check trivial */
   await page.goto('https://localhost:8443/grouper-ws/status?diagnosticType=trivial');
   await expect(page.getByRole('heading', { name: 'Grouper status SUCCESS' })).toBeVisible();
@@ -24,7 +46,7 @@ test('301.2-Diagnostics', async ({ page }) => {
   /* UI health check sources */
   await page.goto('https://localhost:8443/grouper/status?diagnosticType=sources');
   await expect(page.getByRole('heading', { name: 'Grouper status SUCCESS' })).toBeVisible();
-  await expect(page.locator('pre')).toContainText('SUCCESS source_eduLDAP: Searched for subject by id:');
+  await expect(page.locator('pre')).toContainText(/SUCCESS source_eduLDAP: (Searched for subject by id:|Source checked successfully recently)/); /* the result is cached for 2 minutes */
 
   /* UI health check all */
   await page.goto('https://localhost:8443/grouper/status?diagnosticType=all');
@@ -53,10 +75,10 @@ test('301.2-Diagnostics', async ({ page }) => {
   await page.getByRole('button', { name: 'Apply filter' }).click();
   await expect(page.getByRole('alert')).toContainText('No results found');
 
-  /* Jexl script tester, add banderson to ACL */
+  /* Jexl script tester, add banderson to ACL. In v7.10+ the link is hidden until the user is in the group */
   await page.locator('#leftMenuMiscellaneousLink').click();
-  await page.getByRole('link', { name: 'JEXL script tester' }).click();
-  await expect(page.getByText('User must be in etc:')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Instrumentation' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'JEXL script tester' })).toHaveCount(0);
   await page.locator('#root li').filter({ hasText: 'etc' }).locator('i').first().click();
   await page.getByRole('treeitem', { name: /^[\uE000-\uF8FF]?\s*jexlScriptTestingGroup$/ }).click();
   await page.getByRole('button', { name: 'Add members' }).click();

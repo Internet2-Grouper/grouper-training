@@ -69,7 +69,11 @@ test.describe.serial('basisAndRefGroups', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.locator('#grouperMainContentDivId')).toContainText('Before importing, the membership count was 0 and is now 4.');
     await page.getByRole('link', { name: 'OK' }).click();
-    await expect(page.locator('#groupMembershipSummaryCellId')).toContainText('1204 members');
+    /* the summary count can be delayed, so reload until it is updated */
+    await expect(async () => {
+      await page.reload();
+      await expect(page.locator('#groupMembershipSummaryCellId')).toContainText('1204 members', { timeout: 5000 });
+    }).toPass({ timeout: 90_000 });
 
     /* check count */
     await page.getByRole('tab', { name: 'Members' }).click();
@@ -88,7 +92,7 @@ test.describe.serial('basisAndRefGroups', () => {
     await page.getByRole('textbox', { name: 'End date' }).click();
     await page.getByRole('textbox', { name: 'End date' }).click();
     await page.getByRole('textbox', { name: 'End date' }).press('Tab');
-    await page.getByRole('textbox', { name: 'End date' }).fill('2026-12-31T17:00');
+    await page.getByRole('textbox', { name: 'End date' }).fill('2027-12-31T17:00'); /* same date as the lesson; must be in the future or the group drops out of the count */
     await page.getByRole('button', { name: 'Add', exact: true }).click();
   });
 

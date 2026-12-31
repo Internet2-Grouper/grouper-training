@@ -123,7 +123,7 @@ test.describe.serial('vpnDeprovisioning', () => {
     await page.getByRole('combobox', { name: 'Member name or ID' }).fill('rkirby');
     await page.getByRole('option', { name: /\(rkirby\)/ }).click();
     await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await expect(page.getByText(/^(Success|Error)/).first()).toBeVisible();
+    await expect(page.getByText('has been deprovisioned and is not eligible').first()).toBeVisible();
     await expect(page.getByText('Success: entity was added to')).toHaveCount(0);
   });
 });

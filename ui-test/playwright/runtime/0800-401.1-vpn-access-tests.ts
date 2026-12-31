@@ -207,7 +207,12 @@ test.describe.serial('vpnLegacyGroups', () => {
     await page.getByRole('cell', { name: 'Show more options' }).getByLabel('Show more options').click();
     await page.getByRole('cell', { name: 'Daemon logs' }).getByLabel('Show more options').press('Escape');
     await page.getByRole('link', { name: 'vpnLegacyExceptions' }).click();
-    await page.getByRole('link', { name: 'View details' }).click();
+    /* the report runs asynchronously; reload until there is a report instance */
+    await expect(async () => {
+      await page.reload();
+      await expect(page.getByRole('link', { name: 'View details' }).first()).toBeVisible({ timeout: 5000 });
+    }).toPass({ timeout: 90_000 });
+    await page.getByRole('link', { name: 'View details' }).first().click();
     await page.goto('https://localhost:8443/mail/');
     await expect(page.getByRole('link', { name: 'Report: vpnLegacyExceptions' }).first()).toBeVisible();
   });

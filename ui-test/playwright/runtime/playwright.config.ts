@@ -3,7 +3,9 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: '.',
   testMatch: '*-tests.ts',
-  timeout: 60_000,
+  timeout: 180_000,
+  /* a GTE which was just started, or is on a small EC2 instance, can be slow to render */
+  expect: { timeout: 30_000 },
   fullyParallel: false,
   workers: 1,
   retries: 0,
